@@ -5,7 +5,7 @@ name: Publish CI Output
 # 而 Actions 自带的 artifact 下载域名在部分网络环境不可达。
 on:
   workflow_run:
-    workflows: ["Build All OnePlus Kernels"]
+    workflows: ["Build All OnePlus Kernels", "Build LOS sm8750 r596125 + IKCONFIG"]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -51,7 +51,7 @@ jobs:
           except Exception:
               d = {}
           for r in d.get('workflow_runs', []):
-              if r.get('name') == 'Build All OnePlus Kernels' and r.get('status') == 'completed':
+              if r.get('name') in ('Build All OnePlus Kernels', 'Build LOS sm8750 r596125 + IKCONFIG') and r.get('status') == 'completed':
                   print(r['id']); break
           PY
             )
