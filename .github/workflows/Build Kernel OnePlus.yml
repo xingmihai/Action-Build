@@ -1286,11 +1286,297 @@ jobs:
         env:
           SPOOF_MODE: ${{ github.event.inputs.SPOOF_CMDLINE_BOOTCONFIG }}
           FAKE_TEXTS: ${{ github.event.inputs.FAKE_TEXTS }}
-          BUILTIN_DIR: ${{ github.workspace }}
           KSU_ROOT: .
         run: |
           cd kernel_workspace/kernel_platform/common
-          python3 "${{ github.workspace }}/scripts/apply_fake_cmdline.py"
+          # 脚本与内置模板全部内联：Maximize Build Space 之后 checkout 工作区
+          # 不保证保留 scripts/，依赖外部文件曾让本步骤报 Errno 2。
+          WORK=/tmp/fakeproc
+          mkdir -p "$WORK/config"
+          cat > "$WORK/apply_fake_cmdline.py" <<'PYEOF'
+          #!/usr/bin/env python3
+          # -*- coding: utf-8 -*-
+          """
+          Build-time /proc/cmdline + /proc/bootconfig spoof injector.
+
+          Why this exists
+          ---------------
+          Upstream SUSFS has CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG, but it keeps
+          ONE fake buffer and hooks only ONE /proc file per kernel flavour:
+            * non-GKI branch -> fs/proc/cmdline.c
+            * GKI 6.6 branch -> fs/proc/bootconfig.c
+          On a GKI device /proc/cmdline therefore still leaks the real
+          `module_blacklist=...`, `verifiedbootstate=orange`, etc.
+
+          This script adds a second, independent, compile-time buffer for
+          /proc/cmdline and a compile-time default for /proc/bootconfig.  Both are
+          driven by the workflow inputs, so the spoof is baked into Image:
+            * no userspace module, no ksud supercall, no manager SAF picker needed
+            * survives safe mode (safe mode only disables userspace modules)
+            * PID 1 (init) is deliberately excluded so ro.boot.* props and the
+              real module_blacklist= keep working during first-stage init.
+          """
+          import os
+          import sys
+
+          MAX = 8191  # keep in sync with SUSFS_FAKE_CMDLINE_OR_BOOTCONFIG_SIZE
+
+
+          def die(msg):
+              print("::error::[fake-proc] " + msg)
+              sys.exit(1)
+
+
+          def make_literal(s):
+              """Simpler, correct literal builder."""
+              parts = []
+              for line in s.split("\n"):
+                  esc = []
+                  for ch in line:
+                      o = ord(ch)
+                      if ch == "\\":
+                          esc.append("\\\\")
+                      elif ch == '"':
+                          esc.append('\\"')
+                      elif ch == "\t":
+                          esc.append("\\t")
+                      elif ch == "\r":
+                          esc.append("\\r")
+                      elif 32 <= o < 127:
+                          esc.append(ch)
+                      elif o < 32:
+                          esc.append("\\x%02x" % o)
+                      else:
+                          esc.append(ch)
+                  parts.append("".join(esc))
+              # every line except the last gets an explicit trailing \n
+              body = ""
+              for i, p in enumerate(parts):
+                  body += '    "' + p
+                  if i < len(parts) - 1:
+                      body += '\\n"\n'
+                  else:
+                      if not s.endswith("\n"):
+                          body += '\\n'
+                      body += '"\n'
+              return body
+
+
+          def hook_source(path, sig_fragment, which, root):
+              full = os.path.join(root, path)
+              if not os.path.isfile(full):
+                  die("missing %s (SUSFS patch not applied?)" % path)
+              with open(full, "r", encoding="utf-8", errors="replace") as f:
+                  lines = f.read().splitlines(keepends=True)
+
+              if any("susfs_builtin_fake_show" in l for l in lines):
+                  print("[fake-proc] %s already hooked" % path)
+                  return
+
+              idx = None
+              for i, l in enumerate(lines):
+                  if sig_fragment in l and "static int" in l:
+                      idx = i
+                      break
+              if idx is None:
+                  die("cannot find show() in %s; first 25 lines:\n%s" %
+                      (path, "".join(lines[:25])))
+              if idx + 1 >= len(lines) or lines[idx + 1].strip() != "{":
+                  die("unexpected layout after show() in %s: %r" % (path, lines[idx:idx + 3]))
+
+              ins = [
+                  "\t/* builtin fake cmdline/bootconfig (fs/susfs_builtin_fake.c) */\n",
+                  "\textern int susfs_builtin_fake_show(struct seq_file *m, int which);\n",
+                  "\tif (susfs_builtin_fake_show(m, %d))\n" % which,
+                  "\t\treturn 0;\n",
+              ]
+              lines[idx + 2:idx + 2] = ins
+              with open(full, "w", encoding="utf-8") as f:
+                  f.writelines(lines)
+              print("[fake-proc] hooked %s (which=%d)" % (path, which))
+
+
+          C_SRC = r'''// SPDX-License-Identifier: GPL-2.0
+          /*
+           * Builtin /proc/cmdline + /proc/bootconfig spoof.
+           * Generated at build time from the workflow inputs.
+           *
+           * Two independent buffers, because GKI wants a *bootconfig*-formatted
+           * (key = "value" per line) file while /proc/cmdline is a single
+           * space-separated line.  Upstream SUSFS only ships one buffer.
+           *
+           * PID 1 (init) is intentionally excluded: it derives ro.boot.* props and
+           * the real module_blacklist= from /proc/cmdline during first stage.
+           * Everything else (including `su -c cat /proc/cmdline`) sees the fake.
+           */
+          #include <linux/seq_file.h>
+          #include <linux/sched.h>
+          #include <linux/cred.h>
+          #include <linux/compiler.h>
+          #include <linux/string.h>
+          #include "susfs_builtin_fake_data.h"
+
+          int susfs_builtin_fake_show(struct seq_file *m, int which)
+          {
+          	const char *s;
+          	size_t n;
+
+          	if (unlikely(current->pid == 1))
+          		return 0;
+
+          	s = which ? susfs_builtin_fake_bootconfig : susfs_builtin_fake_cmdline;
+          	if (!s[0])
+          		return 0;
+
+          	seq_puts(m, s);
+          	n = strlen(s);
+          	if (n && s[n - 1] != '\n')
+          		seq_putc(m, '\n');
+          	return 1;
+          }
+          '''
+
+
+          def main():
+              mode = (os.environ.get("SPOOF_MODE") or "off").strip().lower()
+              if mode == "off":
+                  print("[fake-proc] off: nothing injected")
+                  return
+
+              root = os.environ.get("KSU_ROOT") or "."
+              builtin_dir = os.environ.get("BUILTIN_DIR") or "."
+
+              SEP = "-----BOOTCONFIG-----"
+              custom_raw = os.environ.get("FAKE_TEXTS") or ""
+
+              def load(kind):
+                  if mode == "custom":
+                      if SEP not in custom_raw:
+                          die("SPOOF_MODE=custom 但 FAKE_TEXTS 缺少分隔行 %s" % SEP)
+                      a, b = custom_raw.split(SEP, 1)
+                      return (a if kind == "cmdline" else b).strip("\n") + "\n"
+                  p = os.path.join(builtin_dir, "config", "fake_%s.txt" % kind)
+                  if not os.path.isfile(p):
+                      die("builtin template missing: %s" % p)
+                  with open(p, "r", encoding="utf-8") as f:
+                      return f.read()
+
+              cmdline = load("cmdline")
+              bootconfig = load("bootconfig")
+
+              for name, text in (("cmdline", cmdline), ("bootconfig", bootconfig)):
+                  if "\x00" in text:
+                      die("FAKE_TEXTS 中 %s 段含 NUL" % name.upper())
+                  b = len(text.encode("utf-8"))
+                  if b == 0:
+                      die("FAKE_TEXTS 中 %s 段为空" % name.upper())
+                  if b >= MAX:
+                      die("FAKE_TEXTS 中 %s 段太大 (%d bytes, max %d)" % (name.upper(), b, MAX - 1))
+                  if not text.endswith("\n"):
+                      text += "\n"
+                  if name == "cmdline":
+                      cmdline = text
+                  else:
+                      bootconfig = text
+                  print("[fake-proc] %s: %d bytes, %d lines" %
+                        (name, len(text.encode("utf-8")), text.count("\n")))
+
+              if "module_blacklist=" in cmdline:
+                  print("::warning::[fake-proc] fake cmdline still contains module_blacklist= "
+                        "-- detectors can still see it")
+
+              fs = os.path.join(root, "fs")
+              if not os.path.isdir(fs):
+                  die("kernel fs/ not found at %s" % fs)
+
+              hdr = (
+                  "/* Generated by scripts/apply_fake_cmdline.py -- do not edit. */\n"
+                  "#ifndef _SUSFS_BUILTIN_FAKE_DATA_H\n"
+                  "#define _SUSFS_BUILTIN_FAKE_DATA_H\n\n"
+                  "static const char susfs_builtin_fake_cmdline[] =\n"
+                  + make_literal(cmdline) + ";\n\n"
+                  "static const char susfs_builtin_fake_bootconfig[] =\n"
+                  + make_literal(bootconfig) + ";\n\n"
+                  "#endif\n"
+              )
+              with open(os.path.join(fs, "susfs_builtin_fake_data.h"), "w", encoding="utf-8") as f:
+                  f.write(hdr)
+              with open(os.path.join(fs, "susfs_builtin_fake.c"), "w", encoding="utf-8") as f:
+                  f.write(C_SRC)
+
+              mk = os.path.join(fs, "Makefile")
+              with open(mk, "r", encoding="utf-8", errors="replace") as f:
+                  mk_text = f.read()
+              if "susfs_builtin_fake.o" not in mk_text:
+                  with open(mk, "a", encoding="utf-8") as f:
+                      f.write("\n# builtin cmdline/bootconfig spoof\nobj-y += susfs_builtin_fake.o\n")
+                  print("[fake-proc] fs/Makefile += susfs_builtin_fake.o")
+
+              hook_source("fs/proc/cmdline.c", "cmdline_proc_show(struct seq_file", 0, root)
+              hook_source("fs/proc/bootconfig.c", "boot_config_proc_show(struct seq_file", 1, root)
+
+              print("[fake-proc] done. cmdline head: %s" % cmdline[:160].replace("\n", "\\n"))
+              print("[fake-proc] done. bootconfig head: %s" % bootconfig[:160].replace("\n", "\\n"))
+
+
+          if __name__ == "__main__":
+              main()
+          PYEOF
+          cat > "$WORK/config/fake_cmdline.txt" <<'CMDEOF'
+          log_buf_len=512K loglevel=6 cpufreq.default_governor=performance sysctl.kernel.sched_pelt_multiplier=4 no-steal-acc kpti=0 swiotlb=0 loop.max_part=7 irqaffinity=0-1 pcie_ports=compat printk.console_no_auto_verbose=0 kasan=off rcupdate.rcu_expedited=1 rcu_nocbs=0-7 kernel.panic_on_rcu_stall=1 disable_dma32=on cgroup_disable=pressure fw_devlink.strict=1 can.stats_timer=0 pci-msm-drv.pcie_sm_regs=0x1D07000,0x1040,0x1048,0x3000,0x1 ftrace_dump_on_oops slub_debug=- minidump.stack_dump=true video=vfb:640x400,bpp=32,memsize=3072000 log_buf_len=2M nosoftlockup console=ttynull qcom_geni_serial.con_enabled=0 nohugevmalloc bootconfig buildvariant=user  oplusboot.mode=reboot phx_rus_conf.main_on=1 phx_rus_conf.recovery_method=2 phx_rus_conf.kernel_time=240 phx_rus_conf.android_time=250 oplusboot.prjname=24851 oplusboot.serialno=bf62691f oplusboot.rpmb_enabled=1 oplus.avbkeysha256=1799b97e6a3d4daa0e76710d7492aaccc97ea12d9673fc58e72ce7d3ab16d8c6 oplusboot.secure_type=3 device_info.ddr_info=6|8|1|6|16 oplusboot.sku=7 oplus_region=151 escape_mode=0 oplusboot.verifiedbootstate=green msm_drm.dsi_display0=qcom,mdss_dsi_panel_AA605_P_7_A0020_dsc_cmd:PanelID-0x009A0501:PanelSN-0x0E0B160621290008:PcbVersion-0x28: oplus_bsp_tp_custom.dsi_display0=mdss_dsi_panel_AA605_P_7_A0020_dsc_cmd:synaptics-s3910 touch_panel0=0:synaptics-s3910:tianma rootwait ro init=/init silent_boot.mode=nonsilent
+          CMDEOF
+          cat > "$WORK/config/fake_bootconfig.txt" <<'BCFG'
+          androidboot.hardware = "qcom"
+          androidboot.memcg = "1"
+          androidboot.usbcontroller = "a600000.dwc3"
+          androidboot.load_modules_parallel = "true"
+          androidboot.hypervisor.protected_vm.supported = "true"
+          androidboot.vendor.qspa = "true"
+          androidboot.vendor.qspa.gpu = "enabled"
+          androidboot.vendor.qspa.video = "enabled"
+          androidboot.vendor.qspa.camera = "enabled"
+          androidboot.vendor.qspa.display = "enabled"
+          androidboot.vendor.qspa.audio = "enabled"
+          androidboot.vendor.qspa.modem = "enabled"
+          androidboot.vendor.qspa.wlan = "enabled"
+          androidboot.vendor.qspa.comp = "enabled"
+          androidboot.vendor.qspa.sensors = "enabled"
+          androidboot.vendor.qspa.npu = "enabled"
+          androidboot.vendor.qspa.spss = "enabled"
+          androidboot.vendor.qspa.nav = "enabled"
+          androidboot.vendor.qspa.comp1 = "enabled"
+          androidboot.vendor.qspa.display1 = "enabled"
+          androidboot.vendor.qspa.nsp = "enabled"
+          androidboot.vendor.qspa.eva = "enabled"
+          androidboot.serialconsole = "0"
+          androidboot.bootdevice = "1d84000.ufshc"
+          androidboot.boot_devices = "soc/1d84000.ufshc"
+          androidboot.prjname = "24851"
+          androidboot.mode = "reboot"
+          androidboot.product.hardware.sku = "7"
+          androidboot.chipecid = "0000045abf62691f"
+          androidboot.chipid = "bf62691f"
+          androidboot.oplus.fstab = "default"
+          androidboot.serialno = "3B15CG00JUJ00000"
+          androidboot.baseband = "msm"
+          androidboot.dtbo_idx = "7"
+          androidboot.dtb_idx = "2"
+          androidboot.force_normal_boot = "0"
+          androidboot.fstab_suffix = "default"
+          androidboot.verifiedbootstate = "green"
+          androidboot.flash.locked = "1"
+          androidboot.keymaster = "1"
+          androidboot.vbmeta.device = "PARTUUID=528cde00-34bd-7246-a832-b7a7bf774887"
+          androidboot.vbmeta.avb_version = "1.2"
+          androidboot.vbmeta.device_state = "locked"
+          androidboot.vbmeta.hash_alg = "sha256"
+          androidboot.vbmeta.size = "19776"
+          androidboot.vbmeta.digest = "0bb0bb88b6626434c233d887efd331e700538466ed165fa24aa20489d6cf7bf9"
+          androidboot.veritymode = "enforcing"
+          androidboot.veritymode.managed = "yes"
+          androidboot.slot_suffix = "_b"
+          BCFG
+          BUILTIN_DIR="$WORK" python3 "$WORK/apply_fake_cmdline.py"
 
       - name: Custom BUILD_TIME
         if: ${{ github.event.inputs.BUILD_TIME != '-1' }}
