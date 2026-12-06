@@ -1,0 +1,72 @@
+﻿2026-12-06T16:51:04.2199707Z ##[group]Run cd kernel_workspace/kernel_platform
+2026-12-06T16:51:04.2200123Z [36;1mcd kernel_workspace/kernel_platform[0m
+2026-12-06T16:51:04.2200473Z [36;1mSUFFIX="8-gb1422e39c313-abogki552867473-4k"[0m
+2026-12-06T16:51:04.2200787Z [36;1mFAST_BUILD="true"[0m
+2026-12-06T16:51:04.2201040Z [36;1m[0m
+2026-12-06T16:51:04.2201525Z [36;1mfor f in ./common/scripts/setlocalversion ./"$KERNEL_REPOS"/scripts/setlocalversion ./external/dtc/scripts/setlocalversion; do[0m
+2026-12-06T16:51:04.2202054Z [36;1m  [ -f "$f" ] || continue[0m
+2026-12-06T16:51:04.2202332Z [36;1m  echo "Modifying: $f"[0m
+2026-12-06T16:51:04.2202579Z [36;1m[0m
+2026-12-06T16:51:04.2202793Z [36;1m  # Remove -dirty[0m
+2026-12-06T16:51:04.2203042Z [36;1m  sed -i 's/ -dirty//g' "$f"[0m
+2026-12-06T16:51:04.2203392Z [36;1m  sed -i '$i res=$(echo "$res" | sed '\''s/-dirty//g'\'')' "$f"[0m
+2026-12-06T16:51:04.2203724Z [36;1m[0m
+2026-12-06T16:51:04.2203981Z [36;1m  if grep -q 'KERNELVERSION.*scm_version' "$f"; then[0m
+2026-12-06T16:51:04.2204387Z [36;1m    echo "Detected NEW setlocalversion format"[0m
+2026-12-06T16:51:04.2204903Z [36;1m    sed -i "s|echo \"\${KERNELVERSION}.*scm_version}\"|echo \"\${KERNELVERSION}-${KANDROID_VERSION}-${SUFFIX}\"|" "$f"[0m
+2026-12-06T16:51:04.2205380Z [36;1m  elif grep -q 'echo "\$res"' "$f"; then[0m
+2026-12-06T16:51:04.2205706Z [36;1m    echo "Detected OLD setlocalversion format"[0m
+2026-12-06T16:51:04.2206034Z [36;1m    if [ "$FAST_BUILD" = "true" ]; then[0m
+2026-12-06T16:51:04.2206403Z [36;1m      echo "FAST_BUILD enabled: using static res"[0m
+2026-12-06T16:51:04.2206837Z [36;1m      sed -i "s/^res=.*/res=\"-${KANDROID_VERSION}-${SUFFIX}\"/" "$f"[0m
+2026-12-06T16:51:04.2207170Z [36;1m    else[0m
+2026-12-06T16:51:04.2207451Z [36;1m      echo "Standard build: injecting suffix via cut/echo"[0m
+2026-12-06T16:51:04.2207822Z [36;1m      if [[ -f ./build_with_bazel.py ]]; then[0m
+2026-12-06T16:51:04.2208184Z [36;1m        echo "使用官方脚本编译且当使用 build_with_bazel 时，可能受特殊符号数量限制，编译失败请修改"[0m
+2026-12-06T16:51:04.2209136Z [36;1m        echo "When using the official script and building with build_with_bazel, the build may fail due to a limit on the number of special characters. Please modify the configuration if that happens."[0m
+2026-12-06T16:51:04.2209827Z [36;1m      fi[0m
+2026-12-06T16:51:04.2210296Z [36;1m      tac "$f" | sed "0,/echo \"\\\$res\"/s//res=\\\$(echo \\\$res | cut -d- -f1-2)-${SUFFIX}; echo \"\\\$res\";/" | tac > "$f.tmp" && mv "$f.tmp" "$f"[0m
+2026-12-06T16:51:04.2210778Z [36;1m    fi[0m
+2026-12-06T16:51:04.2210991Z [36;1m  else[0m
+2026-12-06T16:51:04.2211271Z [36;1m    echo "Unknown format, appending echo manually"[0m
+2026-12-06T16:51:04.2211614Z [36;1m    echo "echo \"\$res-${SUFFIX}\"" >> "$f"[0m
+2026-12-06T16:51:04.2211929Z [36;1m  fi[0m
+2026-12-06T16:51:04.2212143Z [36;1m  chmod +x "$f"[0m
+2026-12-06T16:51:04.2212374Z [36;1mdone[0m
+2026-12-06T16:51:04.2228513Z shell: /usr/bin/bash -e {0}
+2026-12-06T16:51:04.2228869Z env:
+2026-12-06T16:51:04.2229108Z   CCACHE_COMPILERCHECK: none
+2026-12-06T16:51:04.2229392Z   CCACHE_NOHASHDIR: true
+2026-12-06T16:51:04.2229633Z   CCACHE_NOHARDLINK: true
+2026-12-06T16:51:04.2229892Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T16:51:04.2230154Z   CCACHE_MAXSIZE: 5G
+2026-12-06T16:51:04.2230387Z   FILE_CONF: oneplus_ace_6
+2026-12-06T16:51:04.2230639Z   FILE_BASE: OnePlusAce6
+2026-12-06T16:51:04.2230884Z   MANIFEST_REPO: OnePlusOSS
+2026-12-06T16:51:04.2231154Z   MANIFEST_REPO_NAME: kernel_manifest
+2026-12-06T16:51:04.2231438Z   MANIFEST_BRANCH: oneplus/sm8750
+2026-12-06T16:51:04.2231691Z   CPU: sm8750
+2026-12-06T16:51:04.2231917Z   ANDROID_VERSION: 16.0.0
+2026-12-06T16:51:04.2232192Z   ANDROID_SHORT_VERSION: 16
+2026-12-06T16:51:04.2232443Z   CPUD: sun
+2026-12-06T16:51:04.2232820Z   BUILD_METHOD: perf
+2026-12-06T16:51:04.2233082Z   CCACHE_DIR: /home/runner/.ccache_oneplus_ace_6
+2026-12-06T16:51:04.2233614Z   REJ_CHECKER: /home/runner/work/Action-Build/Action-Build/kernel_workspace/Action-Build/scripts/check_rejects.sh
+2026-12-06T16:51:04.2234227Z   KERNEL_REPOS: msm-kernel
+2026-12-06T16:51:04.2234468Z   KMI: android15-6.6
+2026-12-06T16:51:04.2234710Z   KANDROID_VERSION: android15
+2026-12-06T16:51:04.2234962Z   KERNEL_VERSION: 6.6
+2026-12-06T16:51:04.2235202Z   VERSIONLEVEL: 6
+2026-12-06T16:51:04.2235436Z   PATCHLEVEL: 6
+2026-12-06T16:51:04.2235653Z   SUBLEVEL: 118
+2026-12-06T16:51:04.2235886Z   CKERNEL_VERSION: 6.6.118
+2026-12-06T16:51:04.2236144Z   KERNEL_SHORT_PATCH_VERSION: 6_6
+2026-12-06T16:51:04.2236404Z   ENABLE_RUST: false
+2026-12-06T16:51:04.2236633Z ##[endgroup]
+2026-12-06T16:51:04.2269890Z Modifying: ./common/scripts/setlocalversion
+2026-12-06T16:51:04.2307836Z Detected NEW setlocalversion format
+2026-12-06T16:51:04.2343792Z Modifying: ./msm-kernel/scripts/setlocalversion
+2026-12-06T16:51:04.2376859Z Detected NEW setlocalversion format
+2026-12-06T16:51:04.2411481Z Modifying: ./external/dtc/scripts/setlocalversion
+2026-12-06T16:51:04.2455347Z Detected OLD setlocalversion format
+2026-12-06T16:51:04.2455830Z FAST_BUILD enabled: using static res

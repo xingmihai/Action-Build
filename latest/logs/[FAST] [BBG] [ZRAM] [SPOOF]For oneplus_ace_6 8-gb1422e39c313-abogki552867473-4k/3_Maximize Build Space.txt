@@ -1,0 +1,281 @@
+﻿2026-12-06T16:46:51.0533297Z ##[group]Run easimon/maximize-build-space@master
+2026-12-06T16:46:51.0533979Z with:
+2026-12-06T16:46:51.0534502Z   root-reserve-mb: 8192
+2026-12-06T16:46:51.0535107Z   temp-reserve-mb: 2048
+2026-12-06T16:46:51.0535805Z   remove-dotnet: true
+2026-12-06T16:46:51.0536359Z   remove-android: true
+2026-12-06T16:46:51.0536872Z   remove-haskell: true
+2026-12-06T16:46:51.0537369Z   remove-codeql: true
+2026-12-06T16:46:51.0537935Z   swap-size-mb: 4096
+2026-12-06T16:46:51.0538587Z   overprovision-lvm: false
+2026-12-06T16:46:51.0539174Z   build-mount-path-ownership: runner:runner
+2026-12-06T16:46:51.0539835Z   pv-loop-path: /pv.img
+2026-12-06T16:46:51.0540361Z   tmp-pv-loop-path: /mnt/tmp-pv.img
+2026-12-06T16:46:51.0540968Z   remove-docker-images: false
+2026-12-06T16:46:51.0541477Z env:
+2026-12-06T16:46:51.0541954Z   CCACHE_COMPILERCHECK: none
+2026-12-06T16:46:51.0542486Z   CCACHE_NOHASHDIR: true
+2026-12-06T16:46:51.0542996Z   CCACHE_NOHARDLINK: true
+2026-12-06T16:46:51.0543554Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T16:46:51.0544198Z   CCACHE_MAXSIZE: 5G
+2026-12-06T16:46:51.0544688Z ##[endgroup]
+2026-12-06T16:46:51.0607709Z ##[start-action display=Disk space report before modification;id=__easimon_maximize-build-space.__run]
+2026-12-06T16:46:51.0656693Z ##[group]Run echo "Memory and swap:"
+2026-12-06T16:46:51.0657523Z [36;1mecho "Memory and swap:"[0m
+2026-12-06T16:46:51.0658873Z [36;1msudo free -h[0m
+2026-12-06T16:46:51.0659497Z [36;1mecho[0m
+2026-12-06T16:46:51.0660019Z [36;1msudo swapon --show[0m
+2026-12-06T16:46:51.0660586Z [36;1mecho[0m
+2026-12-06T16:46:51.0661083Z [36;1m[0m
+2026-12-06T16:46:51.0661608Z [36;1mecho "Available storage:"[0m
+2026-12-06T16:46:51.0662258Z [36;1msudo df -h[0m
+2026-12-06T16:46:51.0662788Z [36;1mecho[0m
+2026-12-06T16:46:51.0695703Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-06T16:46:51.0696387Z env:
+2026-12-06T16:46:51.0697022Z   CCACHE_COMPILERCHECK: none
+2026-12-06T16:46:51.0697570Z   CCACHE_NOHASHDIR: true
+2026-12-06T16:46:51.0698125Z   CCACHE_NOHARDLINK: true
+2026-12-06T16:46:51.0698891Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T16:46:51.0699646Z   CCACHE_MAXSIZE: 5G
+2026-12-06T16:46:51.0700180Z ##[endgroup]
+2026-12-06T16:46:51.0775777Z Memory and swap:
+2026-12-06T16:46:51.0836580Z                total        used        free      shared  buff/cache   available
+2026-12-06T16:46:51.0837637Z Mem:            15Gi       918Mi        14Gi        44Mi       915Mi        14Gi
+2026-12-06T16:46:51.0838834Z Swap:          3.0Gi          0B       3.0Gi
+2026-12-06T16:46:51.0842121Z 
+2026-12-06T16:46:51.0897482Z NAME      TYPE SIZE USED PRIO
+2026-12-06T16:46:51.0898694Z /swapfile file   3G   0B   -1
+2026-12-06T16:46:51.0902606Z 
+2026-12-06T16:46:51.0903383Z Available storage:
+2026-12-06T16:46:51.1172877Z Filesystem       Size  Used Avail Use% Mounted on
+2026-12-06T16:46:51.1177960Z /dev/root        145G   58G   87G  40% /
+2026-12-06T16:46:51.1179121Z tmpfs            7.9G     0  7.9G   0% /dev/shm
+2026-12-06T16:46:51.1180190Z tmpfs            3.2G  1.1M  3.2G   1% /run
+2026-12-06T16:46:51.1181256Z none             1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
+2026-12-06T16:46:51.1182319Z none             1.0M     0  1.0M   0% /run/credentials/systemd-resolved.service
+2026-12-06T16:46:51.1183027Z /dev/nvme0n1p13  989M   84M  838M  10% /boot
+2026-12-06T16:46:51.1183650Z /dev/nvme0n1p15  105M  6.3M   99M   7% /boot/efi
+2026-12-06T16:46:51.1184332Z none             1.0M     0  1.0M   0% /run/credentials/systemd-networkd.service
+2026-12-06T16:46:51.1185022Z tmpfs            1.6G  8.0K  1.6G   1% /run/user/1001
+2026-12-06T16:46:51.1185725Z none             1.0M     0  1.0M   0% /run/credentials/serial-getty@ttyS0.service
+2026-12-06T16:46:51.1186472Z none             1.0M     0  1.0M   0% /run/credentials/getty@tty1.service
+2026-12-06T16:46:51.1186885Z 
+2026-12-06T16:46:51.1202200Z ##[end-action id=__easimon_maximize-build-space.__run;outcome=success;conclusion=success;duration_ms=59]
+2026-12-06T16:46:51.1206516Z ##[start-action display=Maximize build disk space;id=__easimon_maximize-build-space.__run_2]
+2026-12-06T16:46:51.1262685Z ##[group]Run set -euo pipefail
+2026-12-06T16:46:51.1263500Z [36;1mset -euo pipefail[0m
+2026-12-06T16:46:51.1264089Z [36;1m[0m
+2026-12-06T16:46:51.1264638Z [36;1mBUILD_MOUNT_PATH=""[0m
+2026-12-06T16:46:51.1265256Z [36;1mif [[ -z "${BUILD_MOUNT_PATH}" ]]; then[0m
+2026-12-06T16:46:51.1265967Z [36;1m  BUILD_MOUNT_PATH="${GITHUB_WORKSPACE}"[0m
+2026-12-06T16:46:51.1266568Z [36;1mfi[0m
+2026-12-06T16:46:51.1267088Z [36;1m[0m
+2026-12-06T16:46:51.1267610Z [36;1mecho "Arguments:"[0m
+2026-12-06T16:46:51.1268153Z [36;1mecho[0m
+2026-12-06T16:46:51.1268957Z [36;1mecho "  Root reserve:      8192 MiB"[0m
+2026-12-06T16:46:51.1269589Z [36;1mecho "  Temp reserve:      2048 MiB"[0m
+2026-12-06T16:46:51.1270204Z [36;1mecho "  Swap space:        4096 MiB"[0m
+2026-12-06T16:46:51.1270849Z [36;1mecho "  Overprovision LVM: false"[0m
+2026-12-06T16:46:51.1271544Z [36;1mecho "  Mount path:        ${BUILD_MOUNT_PATH}"[0m
+2026-12-06T16:46:51.1272227Z [36;1mecho "  Root PV loop path: /pv.img"[0m
+2026-12-06T16:46:51.1272885Z [36;1mecho "  Temp PV loop path: /mnt/tmp-pv.img"[0m
+2026-12-06T16:46:51.1273522Z [36;1mecho -n "  Removing:     "[0m
+2026-12-06T16:46:51.1274127Z [36;1mif [[ true == 'true' ]]; then[0m
+2026-12-06T16:46:51.1274719Z [36;1m  echo -n "dotnet "[0m
+2026-12-06T16:46:51.1275259Z [36;1mfi[0m
+2026-12-06T16:46:51.1275796Z [36;1mif [[ true == 'true' ]]; then[0m
+2026-12-06T16:46:51.1276401Z [36;1m  echo -n "android "[0m
+2026-12-06T16:46:51.1276999Z [36;1mfi[0m
+2026-12-06T16:46:51.1277514Z [36;1mif [[ true == 'true' ]]; then[0m
+2026-12-06T16:46:51.1278079Z [36;1m  echo -n "haskell "[0m
+2026-12-06T16:46:51.1278724Z [36;1mfi[0m
+2026-12-06T16:46:51.1279263Z [36;1mif [[ true == 'true' ]]; then[0m
+2026-12-06T16:46:51.1279864Z [36;1m  echo -n "codeql "[0m
+2026-12-06T16:46:51.1280390Z [36;1mfi[0m
+2026-12-06T16:46:51.1280881Z [36;1mif [[ false == 'true' ]]; then[0m
+2026-12-06T16:46:51.1281498Z [36;1m  echo -n "docker "[0m
+2026-12-06T16:46:51.1282109Z [36;1mfi[0m
+2026-12-06T16:46:51.1282620Z [36;1mecho[0m
+2026-12-06T16:46:51.1283261Z [36;1m[0m
+2026-12-06T16:46:51.1283841Z [36;1m# store owner of $GITHUB_WORKSPACE in case the action deletes it[0m
+2026-12-06T16:46:51.1284649Z [36;1mWORKSPACE_OWNER="$(stat -c '%U:%G' "${GITHUB_WORKSPACE}")"[0m
+2026-12-06T16:46:51.1285325Z [36;1m[0m
+2026-12-06T16:46:51.1285870Z [36;1m# ensure mount path exists before the action[0m
+2026-12-06T16:46:51.1286532Z [36;1msudo mkdir -p "${BUILD_MOUNT_PATH}"[0m
+2026-12-06T16:46:51.1287538Z [36;1msudo find "${BUILD_MOUNT_PATH}" -maxdepth 0 ! -empty -exec echo 'WARNING: directory [{}] is not empty, data loss might occur. Content:' \; -exec ls -al "{}" \;[0m
+2026-12-06T16:46:51.1288561Z [36;1m[0m
+2026-12-06T16:46:51.1289142Z [36;1mecho "Removing unwanted software... "[0m
+2026-12-06T16:46:51.1289749Z [36;1mif [[ true == 'true' ]]; then[0m
+2026-12-06T16:46:51.1290353Z [36;1m  sudo rm -rf /usr/share/dotnet[0m
+2026-12-06T16:46:51.1290931Z [36;1mfi[0m
+2026-12-06T16:46:51.1291817Z [36;1mif [[ true == 'true' ]]; then[0m
+2026-12-06T16:46:51.1292479Z [36;1m  sudo rm -rf /usr/local/lib/android[0m
+2026-12-06T16:46:51.1293098Z [36;1mfi[0m
+2026-12-06T16:46:51.1293627Z [36;1mif [[ true == 'true' ]]; then[0m
+2026-12-06T16:46:51.1294214Z [36;1m  sudo rm -rf /opt/ghc[0m
+2026-12-06T16:46:51.1294783Z [36;1mfi[0m
+2026-12-06T16:46:51.1295311Z [36;1mif [[ true == 'true' ]]; then[0m
+2026-12-06T16:46:51.1295912Z [36;1m  sudo rm -rf /opt/hostedtoolcache/CodeQL[0m
+2026-12-06T16:46:51.1296536Z [36;1mfi[0m
+2026-12-06T16:46:51.1297053Z [36;1mif [[ false == 'true' ]]; then[0m
+2026-12-06T16:46:51.1297661Z [36;1m  sudo docker image prune --all --force[0m
+2026-12-06T16:46:51.1298464Z [36;1mfi[0m
+2026-12-06T16:46:51.1299054Z [36;1mecho "... done"[0m
+2026-12-06T16:46:51.1300025Z [36;1m[0m
+2026-12-06T16:46:51.1300555Z [36;1mVG_NAME=buildvg[0m
+2026-12-06T16:46:51.1301071Z [36;1m[0m
+2026-12-06T16:46:51.1301692Z [36;1m# github runners have an active swap file in /mnt/swapfile[0m
+2026-12-06T16:46:51.1302637Z [36;1m# we want to reuse the temp disk, so first unmount swap and clean the temp disk[0m
+2026-12-06T16:46:51.1303420Z [36;1mecho "Unmounting and removing swap file."[0m
+2026-12-06T16:46:51.1304066Z [36;1msudo swapoff -a[0m
+2026-12-06T16:46:51.1304650Z [36;1msudo rm -f /mnt/swapfile[0m
+2026-12-06T16:46:51.1305202Z [36;1m[0m
+2026-12-06T16:46:51.1305724Z [36;1mecho "Creating LVM Volume."[0m
+2026-12-06T16:46:51.1306337Z [36;1mecho "  Creating LVM PV on root fs."[0m
+2026-12-06T16:46:51.1306957Z [36;1m# create loop pv image on root fs[0m
+2026-12-06T16:46:51.1307588Z [36;1mROOT_RESERVE_KB=$(expr 8192 \* 1024)[0m
+2026-12-06T16:46:51.1308396Z [36;1mROOT_FREE_KB=$(df --block-size=1024 --output=avail / | tail -1)[0m
+2026-12-06T16:46:51.1309204Z [36;1mROOT_LVM_SIZE_KB=$(expr $ROOT_FREE_KB - $ROOT_RESERVE_KB)[0m
+2026-12-06T16:46:51.1309933Z [36;1mROOT_LVM_SIZE_BYTES=$(expr $ROOT_LVM_SIZE_KB \* 1024)[0m
+2026-12-06T16:46:51.1310711Z [36;1msudo touch "/pv.img" && sudo fallocate -z -l "${ROOT_LVM_SIZE_BYTES}" "/pv.img"[0m
+2026-12-06T16:46:51.1311535Z [36;1mexport ROOT_LOOP_DEV=$(sudo losetup --find --show "/pv.img")[0m
+2026-12-06T16:46:51.1312253Z [36;1msudo pvcreate -f "${ROOT_LOOP_DEV}"[0m
+2026-12-06T16:46:51.1312830Z [36;1m[0m
+2026-12-06T16:46:51.1313339Z [36;1m# create pv on temp disk[0m
+2026-12-06T16:46:51.1313952Z [36;1mecho "  Creating LVM PV on temp fs."[0m
+2026-12-06T16:46:51.1314611Z [36;1mTMP_RESERVE_KB=$(expr 2048 \* 1024)[0m
+2026-12-06T16:46:51.1315317Z [36;1mTMP_FREE_KB=$(df --block-size=1024 --output=avail /mnt | tail -1)[0m
+2026-12-06T16:46:51.1316061Z [36;1mTMP_LVM_SIZE_KB=$(expr $TMP_FREE_KB - $TMP_RESERVE_KB)[0m
+2026-12-06T16:46:51.1316771Z [36;1mTMP_LVM_SIZE_BYTES=$(expr $TMP_LVM_SIZE_KB \* 1024)[0m
+2026-12-06T16:46:51.1317598Z [36;1msudo touch "/mnt/tmp-pv.img" && sudo fallocate -z -l "${TMP_LVM_SIZE_BYTES}" "/mnt/tmp-pv.img"[0m
+2026-12-06T16:46:51.1318564Z [36;1mexport TMP_LOOP_DEV=$(sudo losetup --find --show "/mnt/tmp-pv.img")[0m
+2026-12-06T16:46:51.1319360Z [36;1msudo pvcreate -f "${TMP_LOOP_DEV}"[0m
+2026-12-06T16:46:51.1320040Z [36;1m[0m
+2026-12-06T16:46:51.1320595Z [36;1m# create volume group from these pvs[0m
+2026-12-06T16:46:51.1321305Z [36;1msudo vgcreate "${VG_NAME}" "${TMP_LOOP_DEV}" "${ROOT_LOOP_DEV}"[0m
+2026-12-06T16:46:51.1321943Z [36;1m[0m
+2026-12-06T16:46:51.1322473Z [36;1mecho "Recreating swap"[0m
+2026-12-06T16:46:51.1323046Z [36;1m# create and activate swap[0m
+2026-12-06T16:46:51.1323640Z [36;1msudo lvcreate -L "4096M" -n swap "${VG_NAME}"[0m
+2026-12-06T16:46:51.1324313Z [36;1msudo mkswap "/dev/mapper/${VG_NAME}-swap"[0m
+2026-12-06T16:46:51.1325001Z [36;1msudo swapon "/dev/mapper/${VG_NAME}-swap"[0m
+2026-12-06T16:46:51.1325594Z [36;1m[0m
+2026-12-06T16:46:51.1326092Z [36;1mecho "Creating build volume"[0m
+2026-12-06T16:46:51.1326642Z [36;1m# create and mount build volume[0m
+2026-12-06T16:46:51.1327306Z [36;1msudo lvcreate -l 100%FREE -n buildlv "${VG_NAME}"[0m
+2026-12-06T16:46:51.1327928Z [36;1mif [[ false == 'true' ]]; then[0m
+2026-12-06T16:46:51.1328620Z [36;1m  sudo mkfs.ext4 -m0 "/dev/mapper/${VG_NAME}-buildlv"[0m
+2026-12-06T16:46:51.1329245Z [36;1melse[0m
+2026-12-06T16:46:51.1329858Z [36;1m  sudo mkfs.ext4 -Enodiscard -m0 "/dev/mapper/${VG_NAME}-buildlv"[0m
+2026-12-06T16:46:51.1330534Z [36;1mfi[0m
+2026-12-06T16:46:51.1331111Z [36;1msudo mount "/dev/mapper/${VG_NAME}-buildlv" "${BUILD_MOUNT_PATH}"[0m
+2026-12-06T16:46:51.1331821Z [36;1msudo chown -R "runner:runner" "${BUILD_MOUNT_PATH}"[0m
+2026-12-06T16:46:51.1332422Z [36;1m[0m
+2026-12-06T16:46:51.1333078Z [36;1m# if build mount path is a parent of $GITHUB_WORKSPACE, and has been deleted, recreate it[0m
+2026-12-06T16:46:51.1333861Z [36;1mif [[ ! -d "${GITHUB_WORKSPACE}" ]]; then[0m
+2026-12-06T16:46:51.1334496Z [36;1m  sudo mkdir -p "${GITHUB_WORKSPACE}"[0m
+2026-12-06T16:46:51.1335143Z [36;1m  sudo chown -R "${WORKSPACE_OWNER}" "${GITHUB_WORKSPACE}"[0m
+2026-12-06T16:46:51.1335847Z [36;1mfi[0m
+2026-12-06T16:46:51.1362060Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-06T16:46:51.1362724Z env:
+2026-12-06T16:46:51.1363231Z   CCACHE_COMPILERCHECK: none
+2026-12-06T16:46:51.1363788Z   CCACHE_NOHASHDIR: true
+2026-12-06T16:46:51.1364341Z   CCACHE_NOHARDLINK: true
+2026-12-06T16:46:51.1364902Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T16:46:51.1365438Z   CCACHE_MAXSIZE: 5G
+2026-12-06T16:46:51.1365912Z ##[endgroup]
+2026-12-06T16:46:51.1409711Z Arguments:
+2026-12-06T16:46:51.1410134Z 
+2026-12-06T16:46:51.1410573Z   Root reserve:      8192 MiB
+2026-12-06T16:46:51.1411190Z   Temp reserve:      2048 MiB
+2026-12-06T16:46:51.1411730Z   Swap space:        4096 MiB
+2026-12-06T16:46:51.1412329Z   Overprovision LVM: false
+2026-12-06T16:46:51.1413049Z   Mount path:        /home/runner/work/Action-Build/Action-Build
+2026-12-06T16:46:51.1413730Z   Root PV loop path: /pv.img
+2026-12-06T16:46:51.1414334Z   Temp PV loop path: /mnt/tmp-pv.img
+2026-12-06T16:46:51.1414950Z   Removing:     dotnet android haskell codeql 
+2026-12-06T16:46:51.1577115Z WARNING: directory [/home/runner/work/Action-Build/Action-Build] is not empty, data loss might occur. Content:
+2026-12-06T16:46:51.1607231Z total 80
+2026-12-06T16:46:51.1608193Z drwxr-xr-x 9 runner runner  4096 Dec  6 16:46 .
+2026-12-06T16:46:51.1609124Z drwxr-xr-x 3 runner runner  4096 Dec  6 16:46 ..
+2026-12-06T16:46:51.1609776Z drwxr-xr-x 7 runner runner  4096 Dec  6 16:46 .git
+2026-12-06T16:46:51.1610430Z drwxr-xr-x 3 runner runner  4096 Dec  6 16:46 .github
+2026-12-06T16:46:51.1611277Z -rw-r--r-- 1 runner runner  3915 Dec  6 16:46 FILE.md
+2026-12-06T16:46:51.1612140Z -rw-r--r-- 1 runner runner  1367 Dec  6 16:46 LICENSE
+2026-12-06T16:46:51.1613017Z -rw-r--r-- 1 runner runner 12592 Dec  6 16:46 README-en.md
+2026-12-06T16:46:51.1613889Z -rw-r--r-- 1 runner runner 10713 Dec  6 16:46 README.md
+2026-12-06T16:46:51.1614828Z -rw-r--r-- 1 runner runner  4154 Dec  6 16:46 ZRAM.zip
+2026-12-06T16:46:51.1615656Z drwxr-xr-x 2 runner runner  4096 Dec  6 16:46 config
+2026-12-06T16:46:51.1616440Z drwxr-xr-x 2 runner runner  4096 Dec  6 16:46 lib
+2026-12-06T16:46:51.1617434Z drwxr-xr-x 5 runner runner  4096 Dec  6 16:46 patches
+2026-12-06T16:46:51.1618034Z drwxr-xr-x 2 runner runner  4096 Dec  6 16:46 pic
+2026-12-06T16:46:51.1618851Z drwxr-xr-x 2 runner runner  4096 Dec  6 16:46 scripts
+2026-12-06T16:46:51.1619494Z Removing unwanted software... 
+2026-12-06T16:48:15.8238635Z ... done
+2026-12-06T16:48:15.8240045Z Unmounting and removing swap file.
+2026-12-06T16:48:15.8422505Z Creating LVM Volume.
+2026-12-06T16:48:15.8423268Z   Creating LVM PV on root fs.
+2026-12-06T16:48:15.9658115Z   Physical volume "/dev/loop0" successfully created.
+2026-12-06T16:48:15.9769006Z   Creating LVM PV on temp fs.
+2026-12-06T16:48:16.0861879Z   Physical volume "/dev/loop1" successfully created.
+2026-12-06T16:48:16.1219671Z   Volume group "buildvg" successfully created
+2026-12-06T16:48:16.1349526Z Recreating swap
+2026-12-06T16:48:16.1909349Z   Logical volume "swap" created.
+2026-12-06T16:48:16.2175739Z Setting up swapspace version 1, size = 4 GiB (4294963200 bytes)
+2026-12-06T16:48:16.2191921Z no label, UUID=14ab5480-c1dd-4332-a559-13d582cd1b87
+2026-12-06T16:48:16.2278019Z Creating build volume
+2026-12-06T16:48:16.2546511Z   Logical volume "buildlv" created.
+2026-12-06T16:48:16.2758144Z mke2fs 1.47.2 (1-Jan-2025)
+2026-12-06T16:48:16.2772207Z Creating filesystem with 26053632 4k blocks and 6520832 inodes
+2026-12-06T16:48:16.2773021Z Filesystem UUID: 3fb26203-787d-4031-b002-52cdac326c9b
+2026-12-06T16:48:16.2773612Z Superblock backups stored on blocks: 
+2026-12-06T16:48:16.2774349Z 	32768, 98304, 163840, 229376, 294912, 819200, 884736, 1605632, 2654208, 
+2026-12-06T16:48:16.2775054Z 	4096000, 7962624, 11239424, 20480000, 23887872
+2026-12-06T16:48:16.2775449Z 
+2026-12-06T16:48:16.2777765Z Allocating group tables:   0/796       done                            
+2026-12-06T16:48:16.2784030Z Writing inode tables:   0/796       done                            
+2026-12-06T16:48:16.2829863Z Creating journal (131072 blocks): done
+2026-12-06T16:48:16.3360258Z Writing superblocks and filesystem accounting information:   0/796       done
+2026-12-06T16:48:16.3361299Z 
+2026-12-06T16:48:16.3761254Z ##[end-action id=__easimon_maximize-build-space.__run_2;outcome=success;conclusion=success;duration_ms=85255]
+2026-12-06T16:48:16.3764984Z ##[start-action display=Disk space report after modification;id=__easimon_maximize-build-space.__run_3]
+2026-12-06T16:48:16.3787973Z ##[group]Run echo "Memory and swap:"
+2026-12-06T16:48:16.3788581Z [36;1mecho "Memory and swap:"[0m
+2026-12-06T16:48:16.3788949Z [36;1msudo free -h[0m
+2026-12-06T16:48:16.3789278Z [36;1mecho[0m
+2026-12-06T16:48:16.3789601Z [36;1msudo swapon --show[0m
+2026-12-06T16:48:16.3789920Z [36;1mecho[0m
+2026-12-06T16:48:16.3790233Z [36;1m[0m
+2026-12-06T16:48:16.3790515Z [36;1mecho "Available storage:"[0m
+2026-12-06T16:48:16.3790866Z [36;1msudo df -h[0m
+2026-12-06T16:48:16.3815810Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-06T16:48:16.3816267Z env:
+2026-12-06T16:48:16.3816608Z   CCACHE_COMPILERCHECK: none
+2026-12-06T16:48:16.3816985Z   CCACHE_NOHASHDIR: true
+2026-12-06T16:48:16.3817317Z   CCACHE_NOHARDLINK: true
+2026-12-06T16:48:16.3817691Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T16:48:16.3818061Z   CCACHE_MAXSIZE: 5G
+2026-12-06T16:48:16.3818454Z ##[endgroup]
+2026-12-06T16:48:16.3856417Z Memory and swap:
+2026-12-06T16:48:16.3908503Z                total        used        free      shared  buff/cache   available
+2026-12-06T16:48:16.3909334Z Mem:            15Gi       896Mi        13Gi        46Mi       1.3Gi        14Gi
+2026-12-06T16:48:16.3910013Z Swap:          4.0Gi          0B       4.0Gi
+2026-12-06T16:48:16.3914087Z 
+2026-12-06T16:48:16.3969423Z NAME      TYPE      SIZE USED PRIO
+2026-12-06T16:48:16.3970055Z /dev/dm-0 partition   4G   0B   -1
+2026-12-06T16:48:16.3974482Z 
+2026-12-06T16:48:16.3974951Z Available storage:
+2026-12-06T16:48:16.4027866Z Filesystem                   Size  Used Avail Use% Mounted on
+2026-12-06T16:48:16.4028892Z /dev/root                    145G  143G  2.0G  99% /
+2026-12-06T16:48:16.4029741Z tmpfs                        7.9G     0  7.9G   0% /dev/shm
+2026-12-06T16:48:16.4030301Z tmpfs                        3.2G  1.1M  3.2G   1% /run
+2026-12-06T16:48:16.4031019Z none                         1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
+2026-12-06T16:48:16.4031790Z none                         1.0M     0  1.0M   0% /run/credentials/systemd-resolved.service
+2026-12-06T16:48:16.4032430Z /dev/nvme0n1p13              989M   84M  838M  10% /boot
+2026-12-06T16:48:16.4033002Z /dev/nvme0n1p15              105M  6.3M   99M   7% /boot/efi
+2026-12-06T16:48:16.4033509Z none                         1.0M     0  1.0M   0% /run/credentials/systemd-networkd.service
+2026-12-06T16:48:16.4034047Z tmpfs                        1.6G  8.0K  1.6G   1% /run/user/1001
+2026-12-06T16:48:16.4034964Z none                         1.0M     0  1.0M   0% /run/credentials/serial-getty@ttyS0.service
+2026-12-06T16:48:16.4035670Z none                         1.0M     0  1.0M   0% /run/credentials/getty@tty1.service
+2026-12-06T16:48:16.4036239Z /dev/mapper/buildvg-buildlv   98G  2.1M   98G   1% /home/runner/work/Action-Build/Action-Build
+2026-12-06T16:48:16.4042755Z ##[end-action id=__easimon_maximize-build-space.__run_3;outcome=success;conclusion=success;duration_ms=27]

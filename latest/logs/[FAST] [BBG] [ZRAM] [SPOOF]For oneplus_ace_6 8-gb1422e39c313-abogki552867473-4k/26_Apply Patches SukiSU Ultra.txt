@@ -1,0 +1,229 @@
+﻿2026-12-06T17:09:16.1997922Z ##[group]Run cd kernel_workspace
+2026-12-06T17:09:16.1999581Z [36;1mcd kernel_workspace[0m
+2026-12-06T17:09:16.1999855Z [36;1mif [ "" != "-1" ]; then[0m
+2026-12-06T17:09:16.2000117Z [36;1m  SUSFS_META=""[0m
+2026-12-06T17:09:16.2000523Z [36;1m  git clone https://gitlab.com/simonpunk/susfs4ksu.git -b gki-android15-6.6[0m
+2026-12-06T17:09:16.2000919Z [36;1m  cd susfs4ksu[0m
+2026-12-06T17:09:16.2001156Z [36;1m  if [ -n "$SUSFS_META" ]; then[0m
+2026-12-06T17:09:16.2001456Z [36;1m    if [[ "$SUSFS_META" =~ ^[0-9]+$ ]]; then[0m
+2026-12-06T17:09:16.2001759Z [36;1m      git checkout HEAD~$SUSFS_META[0m
+2026-12-06T17:09:16.2002063Z [36;1m    else[0m
+2026-12-06T17:09:16.2002288Z [36;1m      git checkout "$SUSFS_META"[0m
+2026-12-06T17:09:16.2002546Z [36;1m    fi[0m
+2026-12-06T17:09:16.2002752Z [36;1m  else[0m
+2026-12-06T17:09:16.2002980Z [36;1m    echo "SUSFS_META 为空，使用最新上游 SUSFS"[0m
+2026-12-06T17:09:16.2003248Z [36;1m  fi[0m
+2026-12-06T17:09:16.2003449Z [36;1m  cd ..[0m
+2026-12-06T17:09:16.2003688Z [36;1mfi[0m
+2026-12-06T17:09:16.2003896Z [36;1mif [ "false" = "true" ]; then[0m
+2026-12-06T17:09:16.2004238Z [36;1m  git clone https://github.com/Sakion-Team/Re-Kernel.git[0m
+2026-12-06T17:09:16.2004555Z [36;1mfi[0m
+2026-12-06T17:09:16.2004759Z [36;1mif [ "false" = "true" ]; then[0m
+2026-12-06T17:09:16.2005080Z [36;1m  git clone https://github.com/Numbersf/lz4_oplus.git[0m
+2026-12-06T17:09:16.2005388Z [36;1mfi[0m
+2026-12-06T17:09:16.2005669Z [36;1mgit clone https://github.com/ShirkNeko/SukiSU_patch.git[0m
+2026-12-06T17:09:16.2006004Z [36;1mif [ "NEW" = "KPTOOLS" ]; then[0m
+2026-12-06T17:09:16.2006422Z [36;1m  echo "KPM_VER=KPTOOLS: 不使用仓库内 patch_linux，改用官方 0.14.0 release 的 kptools+kpimg 注入"[0m
+2026-12-06T17:09:16.2006823Z [36;1melse[0m
+2026-12-06T17:09:16.2007094Z [36;1m  echo "KPM_VER=NEW (默认): 使用 SukiSU_patch 最新 (需配合新版 kpimg)"[0m
+2026-12-06T17:09:16.2007417Z [36;1mfi[0m
+2026-12-06T17:09:16.2007626Z [36;1mcd kernel_platform[0m
+2026-12-06T17:09:16.2007863Z [36;1m[0m
+2026-12-06T17:09:16.2008136Z [36;1m# ---- 对齐 6.6 GKI 的 avc_has_perm 签名 ----[0m
+2026-12-06T17:09:16.2008611Z [36;1m# 镜像仓 builtin 某些提交把 ksu_avc_has_perm_compat 写成[0m
+2026-12-06T17:09:16.2008968Z [36;1m# avc_has_perm(&selinux_state, ...)（5.10 老内核 6 参数形态），[0m
+2026-12-06T17:09:16.2009324Z [36;1m# 而 6.6 GKI 的 avc_has_perm 是 5 参数、不带 selinux_state；[0m
+2026-12-06T17:09:16.2009679Z [36;1m# 不去掉会在 supercall/perm.c:50 报 too many arguments。[0m
+2026-12-06T17:09:16.2010025Z [36;1mKSU_UTIL="./KernelSU/kernel/include/util.h"[0m
+2026-12-06T17:09:16.2010306Z [36;1mAVC_H=""[0m
+2026-12-06T17:09:16.2010710Z [36;1mfor f in ./common/security/selinux/include/avc.h ./msm-kernel/security/selinux/include/avc.h; do[0m
+2026-12-06T17:09:16.2011192Z [36;1m  [ -f "$f" ] && AVC_H="$f" && break[0m
+2026-12-06T17:09:16.2011465Z [36;1mdone[0m
+2026-12-06T17:09:16.2011837Z [36;1mif [ -f "$KSU_UTIL" ] && grep -qF 'avc_has_perm(&selinux_state, __VA_ARGS__)' "$KSU_UTIL"; then[0m
+2026-12-06T17:09:16.2012369Z [36;1m  if [ -n "$AVC_H" ] && grep -A4 'int avc_has_perm' "$AVC_H" | grep -q 'selinux_state'; then[0m
+2026-12-06T17:09:16.2012837Z [36;1m    echo "内核 avc_has_perm 带 selinux_state，保留 compat 宏"[0m
+2026-12-06T17:09:16.2013150Z [36;1m  else[0m
+2026-12-06T17:09:16.2013522Z [36;1m    sed -i 's/avc_has_perm(&selinux_state, __VA_ARGS__)/avc_has_perm(__VA_ARGS__)/' "$KSU_UTIL"[0m
+2026-12-06T17:09:16.2014011Z [36;1m    echo "已对齐 6.6 GKI：去掉 ksu_avc_has_perm_compat 的 &selinux_state"[0m
+2026-12-06T17:09:16.2014346Z [36;1m  fi[0m
+2026-12-06T17:09:16.2014559Z [36;1mfi[0m
+2026-12-06T17:09:16.2014758Z [36;1m[0m
+2026-12-06T17:09:16.2014964Z [36;1mif [ "" != "-1" ]; then[0m
+2026-12-06T17:09:16.2015409Z [36;1m  echo "正在拉取susfs补丁"[0m
+2026-12-06T17:09:16.2015791Z [36;1m  cp ../susfs4ksu/kernel_patches/50_add_susfs_in_gki-android15-6.6.patch ./common/[0m
+2026-12-06T17:09:16.2016237Z [36;1m  cp ../susfs4ksu/kernel_patches/fs/* ./common/fs/[0m
+2026-12-06T17:09:16.2016635Z [36;1m  cp ../susfs4ksu/kernel_patches/include/linux/* ./common/include/linux/[0m
+2026-12-06T17:09:16.2017140Z [36;1mfi[0m
+2026-12-06T17:09:16.2017330Z [36;1m[0m
+2026-12-06T17:09:16.2017548Z [36;1mif [[ "1/lz4kd/8589934592" == 1* ]]; then[0m
+2026-12-06T17:09:16.2017844Z [36;1m  echo "正在拉取zram补丁"[0m
+2026-12-06T17:09:16.2018209Z [36;1m  cp -r ../SukiSU_patch/other/zram/lz4k/include/linux/* ./common/include/linux/[0m
+2026-12-06T17:09:16.2019261Z [36;1m  cp -r ../SukiSU_patch/other/zram/lz4k/lib/* ./common/lib/[0m
+2026-12-06T17:09:16.2019666Z [36;1m  cp -r ../SukiSU_patch/other/zram/lz4k/crypto/* ./common/crypto/[0m
+2026-12-06T17:09:16.2020055Z [36;1m  cp -r ../SukiSU_patch/other/zram/lz4k_oplus ./common/lib/[0m
+2026-12-06T17:09:16.2020381Z [36;1mfi[0m
+2026-12-06T17:09:16.2020576Z [36;1m[0m
+2026-12-06T17:09:16.2020769Z [36;1mcd ./common[0m
+2026-12-06T17:09:16.2020986Z [36;1m[0m
+2026-12-06T17:09:16.2021263Z [36;1mif [ "$KMI" == "android13-5.15" ] && [ "$SUBLEVEL" -lt 123 ]; then[0m
+2026-12-06T17:09:16.2021631Z [36;1m  echo "修复内核版本为5.15.0~5.15.123仅支持旧版C库造成的一些bug"[0m
+2026-12-06T17:09:16.2022119Z [36;1m  cp "${GITHUB_WORKSPACE}/kernel_workspace/Action-Build/patches/fix_5.15.legacy" ./fix_5.15.legacy.patch[0m
+2026-12-06T17:09:16.2022601Z [36;1m  patch -p1 < fix_5.15.legacy.patch[0m
+2026-12-06T17:09:16.2022898Z [36;1m  echo "fix_5.15_patch完成"[0m
+2026-12-06T17:09:16.2023146Z [36;1mfi[0m
+2026-12-06T17:09:16.2023345Z [36;1m[0m
+2026-12-06T17:09:16.2023547Z [36;1mif [ "" != "-1" ]; then[0m
+2026-12-06T17:09:16.2023800Z [36;1m  echo "正在打susfs补丁"[0m
+2026-12-06T17:09:16.2024125Z [36;1m  patch -p1 < 50_add_susfs_in_gki-android15-6.6.patch || true[0m
+2026-12-06T17:09:16.2024480Z [36;1m  echo "susfs_patch完成"[0m
+2026-12-06T17:09:16.2024734Z [36;1m[0m
+2026-12-06T17:09:16.2025044Z [36;1m  # 上游 SUSFS hide-kallsyms 补丁漏了循环变量 p 的声明，HOSTCC 会报 undeclared identifier[0m
+2026-12-06T17:09:16.2025591Z [36;1m  if [ -f scripts/kallsyms.c ] && grep -qF 'for (p = ksu_susfs_prefixes; *p; p++)' scripts/kallsyms.c; then[0m
+2026-12-06T17:09:16.2026275Z [36;1m    sed -i 's/for (p = ksu_susfs_prefixes; \*p; p++)/for (const char **p = (const char **)ksu_susfs_prefixes; *p; p++)/' scripts/kallsyms.c[0m
+2026-12-06T17:09:16.2026812Z [36;1m    echo "✅ 已修补 kallsyms.c 隐藏符号循环的 p 声明"[0m
+2026-12-06T17:09:16.2027104Z [36;1m  fi[0m
+2026-12-06T17:09:16.2027311Z [36;1mfi[0m
+2026-12-06T17:09:16.2027511Z [36;1m[0m
+2026-12-06T17:09:16.2027816Z [36;1m# ---- SukiSU-Ultra / SUSFS priority uid filter 接口兼容（修正版）----[0m
+2026-12-06T17:09:16.2028237Z [36;1m# builtin 在 manager/pkg_observer.c 与 supercall/dispatch.c 直接调用[0m
+2026-12-06T17:09:16.2028850Z [36;1m# susfs_parse_priority_app_strings() / susfs_set_priority_uid_filter()，[0m
+2026-12-06T17:09:16.2029269Z [36;1m# 但这两个是片段文件、不 include <linux/susfs.h>；把声明加进[0m
+2026-12-06T17:09:16.2029687Z [36;1m# common/include/linux/susfs.h 对它们无效，仍会 -Wimplicit-function-declaration。[0m
+2026-12-06T17:09:16.2030117Z [36;1m# 正确做法：定位 KernelSU 源码真实目录，在调用点文件顶部补 extern 声明，[0m
+2026-12-06T17:09:16.2030471Z [36;1m# 并在同一 Makefile 追加 weak 兜底实现（SUSFS 有真实实现时被 strong 覆盖）。[0m
+2026-12-06T17:09:16.2030873Z [36;1m# SukiSU-Nova 起 include/linux/susfs.h 已原生声明这些接口，[0m
+2026-12-06T17:09:16.2031257Z [36;1m# 再注入旧签名(extern int ...(void*)) 会 conflicting types；此时整段跳过。[0m
+2026-12-06T17:09:16.2031603Z [36;1mSKIP_COMPAT=0[0m
+2026-12-06T17:09:16.2032015Z [36;1mSUSFS_H="${GITHUB_WORKSPACE}/kernel_workspace/kernel_platform/common/include/linux/susfs.h"[0m
+2026-12-06T17:09:16.2032568Z [36;1mif [ -f "$SUSFS_H" ] && grep -q "susfs_set_priority_uid_filter" "$SUSFS_H"; then[0m
+2026-12-06T17:09:16.2033013Z [36;1m  echo "✅ 上游 susfs.h 已自带 priority uid filter 声明，跳过 compat 注入"[0m
+2026-12-06T17:09:16.2033493Z [36;1m  SKIP_COMPAT=1[0m
+2026-12-06T17:09:16.2033747Z [36;1mfi[0m
+2026-12-06T17:09:16.2033964Z [36;1mKSU_SRC=""[0m
+2026-12-06T17:09:16.2034191Z [36;1mfor d in \[0m
+2026-12-06T17:09:16.2034557Z [36;1m  "${GITHUB_WORKSPACE}/kernel_workspace/kernel_platform/common/drivers/kernelsu" \[0m
+2026-12-06T17:09:16.2035054Z [36;1m  "${GITHUB_WORKSPACE}/kernel_workspace/kernel_platform/drivers/kernelsu" \[0m
+2026-12-06T17:09:16.2035644Z [36;1m  "${GITHUB_WORKSPACE}/kernel_workspace/kernel_platform/KernelSU/kernel"; do[0m
+2026-12-06T17:09:16.2036107Z [36;1m  if [ -f "$d/manager/pkg_observer.c" ]; then KSU_SRC="$d"; break; fi[0m
+2026-12-06T17:09:16.2036443Z [36;1mdone[0m
+2026-12-06T17:09:16.2036723Z [36;1mif [ "$SKIP_COMPAT" -eq 1 ] || [ -z "$KSU_SRC" ]; then[0m
+2026-12-06T17:09:16.2037069Z [36;1m  echo "⏭️ 跳过 priority uid filter 兼容注入"[0m
+2026-12-06T17:09:16.2037378Z [36;1melse[0m
+2026-12-06T17:09:16.2037604Z [36;1m  echo "KSU_SRC=$KSU_SRC"[0m
+2026-12-06T17:09:16.2037881Z [36;1m  printf '%s\n' \[0m
+2026-12-06T17:09:16.2038225Z [36;1m    '/* SukiSU compat: priority uid filter hook declarations */' \[0m
+2026-12-06T17:09:16.2038748Z [36;1m    'extern void susfs_parse_priority_app_strings(void);' \[0m
+2026-12-06T17:09:16.2039212Z [36;1m    'extern int susfs_set_priority_uid_filter(void *arg);' > /tmp/ksu_priority_decl.h[0m
+2026-12-06T17:09:16.2039722Z [36;1m  for f in "$KSU_SRC/manager/pkg_observer.c" "$KSU_SRC/supercall/dispatch.c"; do[0m
+2026-12-06T17:09:16.2040236Z [36;1m    if [ -f "$f" ] && ! grep -q "extern void susfs_parse_priority_app_strings" "$f"; then[0m
+2026-12-06T17:09:16.2040698Z [36;1m      cat /tmp/ksu_priority_decl.h "$f" > /tmp/ksu_priority_f.c[0m
+2026-12-06T17:09:16.2041070Z [36;1m      mv /tmp/ksu_priority_f.c "$f"[0m
+2026-12-06T17:09:16.2041357Z [36;1m      echo "✅ 已补声明: $f"[0m
+2026-12-06T17:09:16.2041600Z [36;1m    fi[0m
+2026-12-06T17:09:16.2041817Z [36;1m  done[0m
+2026-12-06T17:09:16.2042030Z [36;1m  printf '%s\n' \[0m
+2026-12-06T17:09:16.2042287Z [36;1m    '#include <linux/types.h>' \[0m
+2026-12-06T17:09:16.2042682Z [36;1m    '__attribute__((weak)) void susfs_parse_priority_app_strings(void) { }' \[0m
+2026-12-06T17:09:16.2043176Z [36;1m    '__attribute__((weak)) int susfs_set_priority_uid_filter(void *arg) { return 0; }' \[0m
+2026-12-06T17:09:16.2043606Z [36;1m    > "$KSU_SRC/susfs_priority_compat.c"[0m
+2026-12-06T17:09:16.2044031Z [36;1m  if [ -f "$KSU_SRC/Makefile" ] && ! grep -q "susfs_priority_compat" "$KSU_SRC/Makefile"; then[0m
+2026-12-06T17:09:16.2044515Z [36;1m    echo 'ksu-y += susfs_priority_compat.o' >> "$KSU_SRC/Makefile"[0m
+2026-12-06T17:09:16.2044844Z [36;1m  fi[0m
+2026-12-06T17:09:16.2045067Z [36;1m  echo "✅ 已注入 weak 兜底实现"[0m
+2026-12-06T17:09:16.2045323Z [36;1mfi[0m
+2026-12-06T17:09:16.2045521Z [36;1m[0m
+2026-12-06T17:09:16.2045736Z [36;1msource $REJ_CHECKER[0m
+2026-12-06T17:09:16.2045982Z [36;1mcheck_rejects .[0m
+2026-12-06T17:09:16.2070565Z shell: /usr/bin/bash -e {0}
+2026-12-06T17:09:16.2070874Z env:
+2026-12-06T17:09:16.2071262Z   CCACHE_COMPILERCHECK: none
+2026-12-06T17:09:16.2071524Z   CCACHE_NOHASHDIR: true
+2026-12-06T17:09:16.2071775Z   CCACHE_NOHARDLINK: true
+2026-12-06T17:09:16.2072033Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T17:09:16.2072309Z   CCACHE_MAXSIZE: 5G
+2026-12-06T17:09:16.2072538Z   FILE_CONF: oneplus_ace_6
+2026-12-06T17:09:16.2072782Z   FILE_BASE: OnePlusAce6
+2026-12-06T17:09:16.2073051Z   MANIFEST_REPO: OnePlusOSS
+2026-12-06T17:09:16.2073313Z   MANIFEST_REPO_NAME: kernel_manifest
+2026-12-06T17:09:16.2073595Z   MANIFEST_BRANCH: oneplus/sm8750
+2026-12-06T17:09:16.2073858Z   CPU: sm8750
+2026-12-06T17:09:16.2074074Z   ANDROID_VERSION: 16.0.0
+2026-12-06T17:09:16.2074327Z   ANDROID_SHORT_VERSION: 16
+2026-12-06T17:09:16.2074564Z   CPUD: sun
+2026-12-06T17:09:16.2074772Z   BUILD_METHOD: perf
+2026-12-06T17:09:16.2075045Z   CCACHE_DIR: /home/runner/.ccache_oneplus_ace_6
+2026-12-06T17:09:16.2075554Z   REJ_CHECKER: /home/runner/work/Action-Build/Action-Build/kernel_workspace/Action-Build/scripts/check_rejects.sh
+2026-12-06T17:09:16.2076040Z   KERNEL_REPOS: msm-kernel
+2026-12-06T17:09:16.2076296Z   KMI: android15-6.6
+2026-12-06T17:09:16.2076527Z   KANDROID_VERSION: android15
+2026-12-06T17:09:16.2076779Z   KERNEL_VERSION: 6.6
+2026-12-06T17:09:16.2077001Z   VERSIONLEVEL: 6
+2026-12-06T17:09:16.2077214Z   PATCHLEVEL: 6
+2026-12-06T17:09:16.2077436Z   SUBLEVEL: 118
+2026-12-06T17:09:16.2077763Z   CKERNEL_VERSION: 6.6.118
+2026-12-06T17:09:16.2078010Z   KERNEL_SHORT_PATCH_VERSION: 6_6
+2026-12-06T17:09:16.2078384Z   ENABLE_RUST: false
+2026-12-06T17:09:16.2078627Z   KSU_MANAGER_BRANCH: main
+2026-12-06T17:09:16.2078880Z   KSU_BUILTIN_BRANCH: builtin
+2026-12-06T17:09:16.2079128Z   KSU_VERSION_TAG: 3.1.7
+2026-12-06T17:09:16.2079362Z   KSUVER: 41327
+2026-12-06T17:09:16.2079586Z   FILE: oneplus_ace_6
+2026-12-06T17:09:16.2079810Z ##[endgroup]
+2026-12-06T17:09:16.2135895Z Cloning into 'susfs4ksu'...
+2026-12-06T17:09:37.1423065Z SUSFS_META 为空，使用最新上游 SUSFS
+2026-12-06T17:09:37.1436232Z Cloning into 'SukiSU_patch'...
+2026-12-06T17:09:38.9364882Z KPM_VER=NEW (默认): 使用 SukiSU_patch 最新 (需配合新版 kpimg)
+2026-12-06T17:09:38.9413369Z 已对齐 6.6 GKI：去掉 ksu_avc_has_perm_compat 的 &selinux_state
+2026-12-06T17:09:38.9413996Z 正在拉取susfs补丁
+2026-12-06T17:09:38.9459055Z 正在拉取zram补丁
+2026-12-06T17:09:38.9509010Z 正在打susfs补丁
+2026-12-06T17:09:38.9664796Z patching file block/ioprio.c
+2026-12-06T17:09:38.9670484Z patching file drivers/input/input.c
+2026-12-06T17:09:38.9673794Z patching file fs/Makefile
+2026-12-06T17:09:38.9677768Z patching file fs/exec.c
+2026-12-06T17:09:38.9678684Z Hunk #2 succeeded at 1928 (offset -1 lines).
+2026-12-06T17:09:38.9679159Z Hunk #3 succeeded at 1952 (offset -1 lines).
+2026-12-06T17:09:38.9679675Z Hunk #4 succeeded at 2054 (offset -1 lines).
+2026-12-06T17:09:38.9687754Z patching file fs/namei.c
+2026-12-06T17:09:38.9698034Z patching file fs/namespace.c
+2026-12-06T17:09:38.9703529Z patching file fs/notify/fdinfo.c
+2026-12-06T17:09:38.9707188Z patching file fs/open.c
+2026-12-06T17:09:38.9713191Z patching file fs/proc/base.c
+2026-12-06T17:09:38.9717355Z patching file fs/proc/bootconfig.c
+2026-12-06T17:09:38.9720312Z patching file fs/proc/fd.c
+2026-12-06T17:09:38.9725116Z patching file fs/proc/task_mmu.c
+2026-12-06T17:09:38.9725567Z Hunk #2 succeeded at 263 (offset -129 lines).
+2026-12-06T17:09:38.9726029Z Hunk #3 succeeded at 286 (offset -129 lines).
+2026-12-06T17:09:38.9726549Z Hunk #4 succeeded at 931 with fuzz 1 (offset -148 lines).
+2026-12-06T17:09:38.9727090Z Hunk #5 succeeded at 1001 (offset -148 lines).
+2026-12-06T17:09:38.9727551Z Hunk #6 succeeded at 1074 (offset -148 lines).
+2026-12-06T17:09:38.9728008Z Hunk #7 succeeded at 1860 (offset -148 lines).
+2026-12-06T17:09:38.9728563Z Hunk #8 succeeded at 1872 (offset -148 lines).
+2026-12-06T17:09:38.9729232Z patching file fs/proc_namespace.c
+2026-12-06T17:09:38.9733444Z patching file fs/read_write.c
+2026-12-06T17:09:38.9736768Z patching file fs/readdir.c
+2026-12-06T17:09:38.9740810Z patching file fs/stat.c
+2026-12-06T17:09:38.9744227Z patching file fs/statfs.c
+2026-12-06T17:09:38.9749218Z patching file fs/super.c
+2026-12-06T17:09:38.9753543Z patching file kernel/reboot.c
+2026-12-06T17:09:38.9758114Z patching file kernel/sys.c
+2026-12-06T17:09:38.9767507Z patching file mm/memory.c
+2026-12-06T17:09:38.9770396Z Hunk #2 succeeded at 6423 (offset -108 lines).
+2026-12-06T17:09:38.9773987Z patching file scripts/kallsyms.c
+2026-12-06T17:09:38.9778194Z patching file scripts/link-vmlinux.sh
+2026-12-06T17:09:38.9781465Z patching file security/selinux/avc.c
+2026-12-06T17:09:38.9790564Z patching file security/selinux/hooks.c
+2026-12-06T17:09:38.9792225Z Hunk #2 succeeded at 3328 (offset -1 lines).
+2026-12-06T17:09:38.9793674Z Hunk #3 succeeded at 6669 (offset -1 lines).
+2026-12-06T17:09:38.9794113Z Hunk #4 succeeded at 7362 (offset -1 lines).
+2026-12-06T17:09:38.9794536Z Hunk #5 succeeded at 7445 (offset -1 lines).
+2026-12-06T17:09:38.9798065Z patching file security/selinux/selinuxfs.c
+2026-12-06T17:09:38.9798604Z Hunk #3 succeeded at 703 (offset 24 lines).
+2026-12-06T17:09:38.9799049Z Hunk #4 succeeded at 886 (offset 24 lines).
+2026-12-06T17:09:38.9799500Z Hunk #5 succeeded at 993 (offset 24 lines).
+2026-12-06T17:09:38.9804637Z patching file security/selinux/ss/services.c
+2026-12-06T17:09:38.9808853Z patching file security/selinux/status.c
+2026-12-06T17:09:38.9824803Z susfs_patch完成
+2026-12-06T17:09:38.9849705Z ✅ 已修补 kallsyms.c 隐藏符号循环的 p 声明
+2026-12-06T17:09:38.9860331Z ✅ 上游 susfs.h 已自带 priority uid filter 声明，跳过 compat 注入
+2026-12-06T17:09:38.9861473Z ⏭️ 跳过 priority uid filter 兼容注入

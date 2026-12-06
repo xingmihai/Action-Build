@@ -1,0 +1,31 @@
+﻿2026-12-06T16:48:33.2277288Z ##[group]Run curl https://storage.googleapis.com/git-repo-downloads/repo > ~/repo
+2026-12-06T16:48:33.2277892Z [36;1mcurl https://storage.googleapis.com/git-repo-downloads/repo > ~/repo[0m
+2026-12-06T16:48:33.2278541Z [36;1mchmod a+x ~/repo[0m
+2026-12-06T16:48:33.2278852Z [36;1msudo mv ~/repo /usr/local/bin/repo[0m
+2026-12-06T16:48:33.2304016Z shell: /usr/bin/bash -e {0}
+2026-12-06T16:48:33.2304309Z env:
+2026-12-06T16:48:33.2304564Z   CCACHE_COMPILERCHECK: none
+2026-12-06T16:48:33.2304843Z   CCACHE_NOHASHDIR: true
+2026-12-06T16:48:33.2305107Z   CCACHE_NOHARDLINK: true
+2026-12-06T16:48:33.2305382Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T16:48:33.2305661Z   CCACHE_MAXSIZE: 5G
+2026-12-06T16:48:33.2305925Z   FILE_CONF: oneplus_ace_6
+2026-12-06T16:48:33.2306190Z   FILE_BASE: OnePlusAce6
+2026-12-06T16:48:33.2306448Z   MANIFEST_REPO: OnePlusOSS
+2026-12-06T16:48:33.2306737Z   MANIFEST_REPO_NAME: kernel_manifest
+2026-12-06T16:48:33.2307060Z   MANIFEST_BRANCH: oneplus/sm8750
+2026-12-06T16:48:33.2307341Z   CPU: sm8750
+2026-12-06T16:48:33.2307618Z   ANDROID_VERSION: 16.0.0
+2026-12-06T16:48:33.2307889Z   ANDROID_SHORT_VERSION: 16
+2026-12-06T16:48:33.2308143Z   CPUD: sun
+2026-12-06T16:48:33.2308531Z   BUILD_METHOD: perf
+2026-12-06T16:48:33.2308875Z   CCACHE_DIR: /home/runner/.ccache_oneplus_ace_6
+2026-12-06T16:48:33.2309412Z   REJ_CHECKER: /home/runner/work/Action-Build/Action-Build/kernel_workspace/Action-Build/scripts/check_rejects.sh
+2026-12-06T16:48:33.2309927Z ##[endgroup]
+2026-12-06T16:48:33.2409712Z   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+2026-12-06T16:48:33.2410451Z                                  Dload  Upload  Total   Spent   Left   Speed
+2026-12-06T16:48:33.2410774Z 
+2026-12-06T16:48:33.3434502Z   0      0   0      0   0      0      0      0                              0
+2026-12-06T16:48:33.3435033Z 100  47710 100  47710   0      0 454.8k      0                              0
+2026-12-06T16:48:33.3435472Z 100  47710 100  47710   0      0 454.7k      0                              0
+2026-12-06T16:48:33.3555843Z 100  47710 100  47710   0      0 454.6k      0                              0

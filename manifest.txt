@@ -1,0 +1,62 @@
+# CI Output
+run_id=47675096840
+run_url=https://github.com/xingmihai/Action-Build/actions/runs/47675096840
+conclusion=success
+head_sha=cf3e8991459098560c3f2c343ec77d366450e196
+head_branch=SukiSU-Ultra
+collected_utc=2026-12-06T17:14:40Z
+
+## artifacts
+AnyKernel3_SukiSUUltra_41327_OnePlusAce6_Android16.0.0(6.6.118)_LZ4KD_BBG_ILH_SPOOF.zip  19053303 bytes
+ZRAM-Module_6.6_OnePlusAce6_Android16.0.0.zip  414055 bytes
+
+## logs
+0_[FAST] [BBG] [ZRAM] [SPOOF]For oneplus_ace_6 8-gb1422e39c313-abogki552867473-4k.txt  688291 bytes
+105_Post Restore APT Cache.txt  168 bytes
+106_Post Checkout.txt  50 bytes
+107_Complete job.txt  61 bytes
+10_Fork Check.txt  1909 bytes
+11_Reject Check.txt  1445 bytes
+12_Restore APT Cache.txt  2212 bytes
+13_Install Dependencies.txt  5790 bytes
+14_Install Ccache-ECS.txt  1509 bytes
+15_Restore Ccache.txt  2346 bytes
+16_Restore ThinLTO Cache.txt  1694 bytes
+17_Initialize Ccache.txt  3069 bytes
+18_Install Repo Tool.txt  2205 bytes
+19_Initialize Repo and Sync.txt  5968 bytes
+1_Set up job.txt  2404 bytes
+20_Kernel Version Handling.txt  5899 bytes
+21_Rust Version Handling.txt  2906 bytes
+22_Custom Kernel Suffix if set.txt  5231 bytes
+24_Add SukiSU Ultra.txt  10335 bytes
+25_Apply Fake Patches.txt  4637 bytes
+26_Apply Patches SukiSU Ultra.txt  17287 bytes
+27_Revert Fake Patches.txt  3906 bytes
+28_Apply Convert HMBIRD_OGKI to HMBIRD_GKI.txt  3422 bytes
+29_Apply UNICODE_BYPASS.txt  3015 bytes
+2_Checkout.txt  7748 bytes
+33_Apply ZRAM.txt  5611 bytes
+34_Apply LSM_BBG.txt  4659 bytes
+35_Add Configuration Settings.txt  17737 bytes
+36_Apply Cmdline _ Bootconfig Spoof.txt  26505 bytes
+37_Custom BUILD_TIME.txt  4412 bytes
+39_Build Kernel FAST.txt  441990 bytes
+3_Maximize Build Space.txt  19906 bytes
+41_Make AnyKernel3.txt  4850 bytes
+45_Download Latest SukiSU-Ultra APK from CI.txt  4504 bytes
+46_Set zip Suffix.txt  2628 bytes
+47_Upload AnyKernel3.txt  4288 bytes
+48_Extract and Process ZRAM Module.txt  19989 bytes
+49_Upload ZRAM Module.txt  4010 bytes
+4_Configure Git.txt  3905 bytes
+50_Check Cache Size Before Save.txt  3941 bytes
+53_Post-build Disk Check.txt  3884 bytes
+5_Extract Manifest Info.txt  9006 bytes
+6_Debug Show Selected Inputs.txt  5654 bytes
+7_Check Disk Space.txt  2402 bytes
+8_Create and Enable 3G Swap.txt  1934 bytes
+9_Set Cache Environment.txt  1392 bytes
+build_log.txt  1377310 bytes
+run_logs.zip  317571 bytes
+system.txt  596 bytes

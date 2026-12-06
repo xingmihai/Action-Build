@@ -1,0 +1,51 @@
+﻿2026-12-06T17:09:39.0767798Z ##[group]Run if [ ! -f "$GITHUB_WORKSPACE/kernel_workspace/Action-Build/scripts/PatchFakePatches.kts" ]; then
+2026-12-06T17:09:39.0768727Z [36;1mif [ ! -f "$GITHUB_WORKSPACE/kernel_workspace/Action-Build/scripts/PatchFakePatches.kts" ]; then[0m
+2026-12-06T17:09:39.0769267Z [36;1m  echo "⚠️ 缺少 PatchFakePatches.kts，跳过 revert"[0m
+2026-12-06T17:09:39.0769593Z [36;1m  exit 0[0m
+2026-12-06T17:09:39.0769817Z [36;1mfi[0m
+2026-12-06T17:09:39.0770427Z [36;1mkotlinc -script "$GITHUB_WORKSPACE/kernel_workspace/Action-Build/scripts/PatchFakePatches.kts" revert "$GITHUB_WORKSPACE/kernel_workspace/kernel_platform/common"[0m
+2026-12-06T17:09:39.0795359Z shell: /usr/bin/bash -e {0}
+2026-12-06T17:09:39.0795660Z env:
+2026-12-06T17:09:39.0795903Z   CCACHE_COMPILERCHECK: none
+2026-12-06T17:09:39.0796182Z   CCACHE_NOHASHDIR: true
+2026-12-06T17:09:39.0796446Z   CCACHE_NOHARDLINK: true
+2026-12-06T17:09:39.0796710Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T17:09:39.0796976Z   CCACHE_MAXSIZE: 5G
+2026-12-06T17:09:39.0797279Z   FILE_CONF: oneplus_ace_6
+2026-12-06T17:09:39.0797530Z   FILE_BASE: OnePlusAce6
+2026-12-06T17:09:39.0797795Z   MANIFEST_REPO: OnePlusOSS
+2026-12-06T17:09:39.0798062Z   MANIFEST_REPO_NAME: kernel_manifest
+2026-12-06T17:09:39.0798622Z   MANIFEST_BRANCH: oneplus/sm8750
+2026-12-06T17:09:39.0798893Z   CPU: sm8750
+2026-12-06T17:09:39.0799114Z   ANDROID_VERSION: 16.0.0
+2026-12-06T17:09:39.0799379Z   ANDROID_SHORT_VERSION: 16
+2026-12-06T17:09:39.0799625Z   CPUD: sun
+2026-12-06T17:09:39.0799849Z   BUILD_METHOD: perf
+2026-12-06T17:09:39.0800142Z   CCACHE_DIR: /home/runner/.ccache_oneplus_ace_6
+2026-12-06T17:09:39.0800667Z   REJ_CHECKER: /home/runner/work/Action-Build/Action-Build/kernel_workspace/Action-Build/scripts/check_rejects.sh
+2026-12-06T17:09:39.0801172Z   KERNEL_REPOS: msm-kernel
+2026-12-06T17:09:39.0801422Z   KMI: android15-6.6
+2026-12-06T17:09:39.0801660Z   KANDROID_VERSION: android15
+2026-12-06T17:09:39.0801920Z   KERNEL_VERSION: 6.6
+2026-12-06T17:09:39.0802147Z   VERSIONLEVEL: 6
+2026-12-06T17:09:39.0802381Z   PATCHLEVEL: 6
+2026-12-06T17:09:39.0802597Z   SUBLEVEL: 118
+2026-12-06T17:09:39.0802811Z   CKERNEL_VERSION: 6.6.118
+2026-12-06T17:09:39.0803070Z   KERNEL_SHORT_PATCH_VERSION: 6_6
+2026-12-06T17:09:39.0803330Z   ENABLE_RUST: false
+2026-12-06T17:09:39.0803553Z   KSU_MANAGER_BRANCH: main
+2026-12-06T17:09:39.0803804Z   KSU_BUILTIN_BRANCH: builtin
+2026-12-06T17:09:39.0804052Z   KSU_VERSION_TAG: 3.1.7
+2026-12-06T17:09:39.0804287Z   KSUVER: 41327
+2026-12-06T17:09:39.0804703Z   BASH_ENV: /home/runner/work/Action-Build/Action-Build/kernel_workspace/Action-Build/scripts/check_rejects.sh
+2026-12-06T17:09:39.0805360Z ##[endgroup]
+2026-12-06T17:09:39.1152389Z OpenJDK 64-Bit Server VM warning: Options -Xverify:none and -noverify were deprecated in JDK 13 and will likely be removed in a future release.
+2026-12-06T17:09:39.6628858Z WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+2026-12-06T17:09:39.6629657Z WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.intellij.util.containers.ConcurrentIntObjectHashMap
+2026-12-06T17:09:39.6630491Z WARNING: Please consider reporting this to the maintainers of class com.intellij.util.containers.ConcurrentIntObjectHashMap
+2026-12-06T17:09:39.6631127Z WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+2026-12-06T17:09:39.8726460Z WARNING: A restricted method in java.lang.System has been called
+2026-12-06T17:09:39.8727412Z WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module
+2026-12-06T17:09:39.8728668Z WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+2026-12-06T17:09:39.8729626Z WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+2026-12-06T17:09:39.8730185Z 

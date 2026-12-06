@@ -1,0 +1,36 @@
+﻿2026-12-06T16:46:48.1952516Z Current runner version: '2.338.2'
+2026-12-06T16:46:48.1979414Z ##[group]Runner Image Provisioner
+2026-12-06T16:46:48.1980321Z Hosted Compute Agent
+2026-12-06T16:46:48.1980878Z Version: 20261111.635
+2026-12-06T16:46:48.1981563Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-06T16:46:48.1982309Z Build Date: 2026-11-11T01:49:01Z
+2026-12-06T16:46:48.1983006Z Worker ID: {c101f471-84de-4565-8beb-509a6e09d562}
+2026-12-06T16:46:48.1983689Z Region: centralus
+2026-12-06T16:46:48.1984216Z Cloud: Azure
+2026-12-06T16:46:48.1984769Z ##[endgroup]
+2026-12-06T16:46:48.1986069Z ##[group]Operating System
+2026-12-06T16:46:48.1986704Z Ubuntu
+2026-12-06T16:46:48.1987238Z 26.04.1
+2026-12-06T16:46:48.1987762Z LTS
+2026-12-06T16:46:48.1988432Z ##[endgroup]
+2026-12-06T16:46:48.1989015Z ##[group]Runner Image
+2026-12-06T16:46:48.1989670Z Image: ubuntu-26.04
+2026-12-06T16:46:48.1990251Z Version: 20261129.15.1
+2026-12-06T16:46:48.1991360Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-06T16:46:48.1993110Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-06T16:46:48.1994086Z ##[endgroup]
+2026-12-06T16:46:48.1995241Z ##[group]GITHUB_TOKEN Permissions
+2026-12-06T16:46:48.1997372Z Contents: read
+2026-12-06T16:46:48.1997992Z Metadata: read
+2026-12-06T16:46:48.1998983Z Packages: read
+2026-12-06T16:46:48.1999598Z ##[endgroup]
+2026-12-06T16:46:48.2001657Z Secret source: Actions
+2026-12-06T16:46:48.2002614Z Cache mode: write
+2026-12-06T16:46:48.2003558Z Prepare workflow directory
+2026-12-06T16:46:48.2359467Z Prepare all required actions
+2026-12-06T16:46:48.2429388Z Getting action download info
+2026-12-06T16:46:48.5278906Z Download action repository 'actions/checkout@v6' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+2026-12-06T16:46:48.6046572Z Download action repository 'easimon/maximize-build-space@master' (SHA:c28619d8999a147d5e09c1199f84ff6af6ad5794)
+2026-12-06T16:46:48.8145246Z Download action repository 'actions/cache@v5' (SHA:caa296126883cff596d87d8935842f9db880ef25)
+2026-12-06T16:46:48.9562359Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-06T16:46:49.2620208Z Complete job name: [FAST] [BBG] [ZRAM] [SPOOF]For oneplus_ace_6 8-gb1422e39c313-abogki552867473-4k

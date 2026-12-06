@@ -1,0 +1,76 @@
+﻿2026-12-06T16:48:33.3584122Z ##[group]Run cd kernel_workspace
+2026-12-06T16:48:33.3584523Z [36;1mcd kernel_workspace[0m
+2026-12-06T16:48:33.3584807Z [36;1mmkdir -p .repo/manifests[0m
+2026-12-06T16:48:33.3585266Z [36;1mcp "$GITHUB_WORKSPACE/.repo/manifests_fallback/${FILE}.xml" ".repo/manifests/${FILE}.xml"[0m
+2026-12-06T16:48:33.3585837Z [36;1mBASE_URL="https://github.com/${MANIFEST_REPO}/${MANIFEST_REPO_NAME}.git"[0m
+2026-12-06T16:48:33.3586228Z [36;1m[0m
+2026-12-06T16:48:33.3586562Z [36;1mecho "使用$MANIFEST_REPO/$MANIFEST_REPO_NAME($MANIFEST_BRANCH)初始化仓库..."[0m
+2026-12-06T16:48:33.3587114Z [36;1mrepo init -u "$BASE_URL" -b "$MANIFEST_BRANCH" -m "${FILE}.xml" --depth=1 --no-clone-bundle --no-tags[0m
+2026-12-06T16:48:33.3587932Z [36;1msed -i -e '/prebuilts\/asuite"/{/ks-kernel\.lnx\.5\.0\.r3-rel/d}' -e '/tools\/tradefederation\/prebuilts"/{/ks-kernel\.lnx\.5\.0\.r3-rel/d}' ".repo/manifests/${FILE}.xml"[0m
+2026-12-06T16:48:33.3589067Z [36;1mrepo sync -c -j$(nproc) --no-clone-bundle --no-tags --force-sync[0m
+2026-12-06T16:48:33.3589485Z [36;1m[0m
+2026-12-06T16:48:33.3589709Z [36;1mKERNEL_REPOS=""[0m
+2026-12-06T16:48:33.3590116Z [36;1mKERNEL_REPOS_PATH=$(find . -type f -name "build.config.msm.common" | head -n 1)[0m
+2026-12-06T16:48:33.3590554Z [36;1mif [[ -n "$KERNEL_REPOS_PATH" ]]; then[0m
+2026-12-06T16:48:33.3590948Z [36;1m  KERNEL_REPOS=$(echo "${KERNEL_REPOS_PATH#./}" | cut -d/ -f2)[0m
+2026-12-06T16:48:33.3591368Z [36;1m  echo "✅ 发现 build.config.msm.common: $KERNEL_REPOS_PATH"[0m
+2026-12-06T16:48:33.3591736Z [36;1m  echo "✅ KERNEL_REPOS=$KERNEL_REPOS"[0m
+2026-12-06T16:48:33.3592124Z [36;1m  echo "KERNEL_REPOS=$KERNEL_REPOS" >> "$GITHUB_ENV"[0m
+2026-12-06T16:48:33.3592448Z [36;1melse[0m
+2026-12-06T16:48:33.3592890Z [36;1m  echo "❎ 未找到 build.config.msm.common，可能是天玑清单或纯 Kleaf 构建结构"[0m
+2026-12-06T16:48:33.3593424Z [36;1mfi[0m
+2026-12-06T16:48:33.3593657Z [36;1m[0m
+2026-12-06T16:48:33.3593871Z [36;1m# 移除 ABI 保护[0m
+2026-12-06T16:48:33.3594208Z [36;1mfor dir in kernel_platform/common kernel_platform/$KERNEL_REPOS; do[0m
+2026-12-06T16:48:33.3594626Z [36;1m  if [ -e "$dir/BUILD.bazel" ]; then[0m
+2026-12-06T16:48:33.3595196Z [36;1m    sed -i '/^[[:space:]]*"protected_exports_list"[[:space:]]*:[[:space:]]*"android\/abi_gki_protected_exports_aarch64",$/d' "$dir/BUILD.bazel"[0m
+2026-12-06T16:48:33.3595710Z [36;1m  fi[0m
+2026-12-06T16:48:33.3596092Z [36;1m  rm -f "$dir/android/abi_gki_protected_exports_"* 2>/dev/null || echo "No protected exports in $dir"[0m
+2026-12-06T16:48:33.3596520Z [36;1mdone[0m
+2026-12-06T16:48:33.3596718Z [36;1m[0m
+2026-12-06T16:48:33.3596911Z [36;1m# 移除构建审查[0m
+2026-12-06T16:48:33.3597257Z [36;1mif grep -q 'check_defconfig' kernel_platform/common/build.config.gki; then[0m
+2026-12-06T16:48:33.3597744Z [36;1m  sed -i 's/check_defconfig//' kernel_platform/common/build.config.gki[0m
+2026-12-06T16:48:33.3598095Z [36;1mfi[0m
+2026-12-06T16:48:33.3598666Z [36;1mif grep -q 'check_defconfig = None,' kernel_platform/build/kernel/kleaf/common_kernels.bzl; then[0m
+2026-12-06T16:48:33.3599343Z [36;1m  sed -i 's/check_defconfig = None,/check_defconfig = "disabled",/' kernel_platform/build/kernel/kleaf/common_kernels.bzl[0m
+2026-12-06T16:48:33.3600070Z [36;1m  sed -i 's/if check_defconfig == None:/if False:  # check_defconfig == None:/' kernel_platform/build/kernel/kleaf/common_kernels.bzl[0m
+2026-12-06T16:48:33.3600559Z [36;1mfi[0m
+2026-12-06T16:48:33.3624143Z shell: /usr/bin/bash -e {0}
+2026-12-06T16:48:33.3624440Z env:
+2026-12-06T16:48:33.3624672Z   CCACHE_COMPILERCHECK: none
+2026-12-06T16:48:33.3624953Z   CCACHE_NOHASHDIR: true
+2026-12-06T16:48:33.3625202Z   CCACHE_NOHARDLINK: true
+2026-12-06T16:48:33.3625475Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T16:48:33.3625746Z   CCACHE_MAXSIZE: 5G
+2026-12-06T16:48:33.3625997Z   FILE_CONF: oneplus_ace_6
+2026-12-06T16:48:33.3626252Z   FILE_BASE: OnePlusAce6
+2026-12-06T16:48:33.3626501Z   MANIFEST_REPO: OnePlusOSS
+2026-12-06T16:48:33.3626764Z   MANIFEST_REPO_NAME: kernel_manifest
+2026-12-06T16:48:33.3627060Z   MANIFEST_BRANCH: oneplus/sm8750
+2026-12-06T16:48:33.3627464Z   CPU: sm8750
+2026-12-06T16:48:33.3627699Z   ANDROID_VERSION: 16.0.0
+2026-12-06T16:48:33.3627942Z   ANDROID_SHORT_VERSION: 16
+2026-12-06T16:48:33.3628178Z   CPUD: sun
+2026-12-06T16:48:33.3628519Z   BUILD_METHOD: perf
+2026-12-06T16:48:33.3628791Z   CCACHE_DIR: /home/runner/.ccache_oneplus_ace_6
+2026-12-06T16:48:33.3629312Z   REJ_CHECKER: /home/runner/work/Action-Build/Action-Build/kernel_workspace/Action-Build/scripts/check_rejects.sh
+2026-12-06T16:48:33.3629816Z   FILE: oneplus_ace_6
+2026-12-06T16:48:33.3630050Z ##[endgroup]
+2026-12-06T16:48:33.3707230Z 使用OnePlusOSS/kernel_manifest(oneplus/sm8750)初始化仓库...
+2026-12-06T16:48:35.0726358Z 
+2026-12-06T16:48:35.0727350Z ... A new version of repo (2.74) is available.
+2026-12-06T16:48:35.0727985Z ... You should upgrade soon:
+2026-12-06T16:48:35.0728911Z     cp /home/runner/work/Action-Build/Action-Build/kernel_workspace/.repo/repo/repo /usr/local/bin/repo
+2026-12-06T16:48:35.0729534Z 
+2026-12-06T16:48:35.3631777Z 
+2026-12-06T16:48:35.3633054Z repo has been initialized in /home/runner/work/Action-Build/Action-Build/kernel_workspace
+2026-12-06T16:48:35.5524840Z 
+2026-12-06T16:48:35.5525790Z ... A new version of repo (2.74) is available.
+2026-12-06T16:48:35.5526375Z ... You should upgrade soon:
+2026-12-06T16:48:35.5527126Z     cp /home/runner/work/Action-Build/Action-Build/kernel_workspace/.repo/repo/repo /usr/local/bin/repo
+2026-12-06T16:48:35.5527691Z 
+2026-12-06T16:51:03.7073899Z Finalizing sync state...
+2026-12-06T16:51:03.7074608Z repo sync has finished successfully.
+2026-12-06T16:51:04.1467480Z ✅ 发现 build.config.msm.common: ./kernel_platform/msm-kernel/build.config.msm.common
+2026-12-06T16:51:04.1468078Z ✅ KERNEL_REPOS=msm-kernel

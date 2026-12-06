@@ -1,0 +1,45 @@
+{
+  "total_count": 2,
+  "artifacts": [
+    {
+      "id": 16000195466,
+      "node_id": "MDg6QXJ0aWZhY3QxNjAwMDE5NTQ2Ng==",
+      "name": "ZRAM-Module_6.6_OnePlusAce6_Android16.0.0",
+      "size_in_bytes": 414055,
+      "url": "https://api.github.com/repos/xingmihai/Action-Build/actions/artifacts/16000195466",
+      "archive_download_url": "https://api.github.com/repos/xingmihai/Action-Build/actions/artifacts/16000195466/zip",
+      "expired": false,
+      "digest": "sha256:0c34040277eb942b5dc47977748b4a3996c7447aaff82bae7b1e8477c1261f1c",
+      "created_at": "2026-12-06T17:14:28Z",
+      "updated_at": "2026-12-06T17:14:28Z",
+      "expires_at": "2027-03-06T16:46:45Z",
+      "workflow_run": {
+        "id": 47675096840,
+        "repository_id": 1424115723,
+        "head_repository_id": 1424115723,
+        "head_branch": "SukiSU-Ultra",
+        "head_sha": "cf3e8991459098560c3f2c343ec77d366450e196"
+      }
+    },
+    {
+      "id": 15999353613,
+      "node_id": "MDg6QXJ0aWZhY3QxNTk5OTM1MzYxMw==",
+      "name": "AnyKernel3_SukiSUUltra_41327_OnePlusAce6_Android16.0.0(6.6.118)_LZ4KD_BBG_ILH_SPOOF",
+      "size_in_bytes": 19053303,
+      "url": "https://api.github.com/repos/xingmihai/Action-Build/actions/artifacts/15999353613",
+      "archive_download_url": "https://api.github.com/repos/xingmihai/Action-Build/actions/artifacts/15999353613/zip",
+      "expired": false,
+      "digest": "sha256:1a6946ea94525b556976f52281f7e81e4d7e7a7491f89cb65699ab43796720e9",
+      "created_at": "2026-12-06T17:14:26Z",
+      "updated_at": "2026-12-06T17:14:26Z",
+      "expires_at": "2027-03-06T16:46:45Z",
+      "workflow_run": {
+        "id": 47675096840,
+        "repository_id": 1424115723,
+        "head_repository_id": 1424115723,
+        "head_branch": "SukiSU-Ultra",
+        "head_sha": "cf3e8991459098560c3f2c343ec77d366450e196"
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+﻿2026-12-06T16:48:29.0793060Z ##[group]Run actions/cache/restore@v5
+2026-12-06T16:48:29.0793544Z with:
+2026-12-06T16:48:29.0793899Z   path: /home/runner/.ccache_oneplus_ace_6
+2026-12-06T16:48:29.0794519Z   key: ccache-Linux-SukiSU-Ultra-oneplus_ace_6-perf-alpha-16.8
+2026-12-06T16:48:29.0795125Z   enableCrossOsArchive: false
+2026-12-06T16:48:29.0795556Z   fail-on-cache-miss: false
+2026-12-06T16:48:29.0795950Z   lookup-only: false
+2026-12-06T16:48:29.0796262Z env:
+2026-12-06T16:48:29.0796570Z   CCACHE_COMPILERCHECK: none
+2026-12-06T16:48:29.0796961Z   CCACHE_NOHASHDIR: true
+2026-12-06T16:48:29.0797340Z   CCACHE_NOHARDLINK: true
+2026-12-06T16:48:29.0797726Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T16:48:29.0798137Z   CCACHE_MAXSIZE: 5G
+2026-12-06T16:48:29.0798691Z   FILE_CONF: oneplus_ace_6
+2026-12-06T16:48:29.0799120Z   FILE_BASE: OnePlusAce6
+2026-12-06T16:48:29.0799493Z   MANIFEST_REPO: OnePlusOSS
+2026-12-06T16:48:29.0799792Z   MANIFEST_REPO_NAME: kernel_manifest
+2026-12-06T16:48:29.0800116Z   MANIFEST_BRANCH: oneplus/sm8750
+2026-12-06T16:48:29.0800462Z   CPU: sm8750
+2026-12-06T16:48:29.0800680Z   ANDROID_VERSION: 16.0.0
+2026-12-06T16:48:29.0800923Z   ANDROID_SHORT_VERSION: 16
+2026-12-06T16:48:29.0801176Z   CPUD: sun
+2026-12-06T16:48:29.0801387Z   BUILD_METHOD: perf
+2026-12-06T16:48:29.0801645Z   CCACHE_DIR: /home/runner/.ccache_oneplus_ace_6
+2026-12-06T16:48:29.0802177Z   REJ_CHECKER: /home/runner/work/Action-Build/Action-Build/kernel_workspace/Action-Build/scripts/check_rejects.sh
+2026-12-06T16:48:29.0802681Z ##[endgroup]
+2026-12-06T16:48:29.3590827Z Cache hit for: ccache-Linux-SukiSU-Ultra-oneplus_ace_6-perf-alpha-16.8
+2026-12-06T16:48:30.5355290Z Received 113246208 of 361403990 (31.3%), 107.9 MBs/sec
+2026-12-06T16:48:31.5355545Z Received 301989888 of 361403990 (83.6%), 143.9 MBs/sec
+2026-12-06T16:48:31.8841100Z Received 361403990 of 361403990 (100.0%), 146.7 MBs/sec
+2026-12-06T16:48:31.8843549Z Cache Size: ~345 MB (361403990 B)
+2026-12-06T16:48:31.8977870Z [command]/usr/bin/tar -xf /home/runner/work/_temp/183cf03e-6a99-4c11-bcee-db00743af3f3/cache.tzst -P -C /home/runner/work/Action-Build/Action-Build --use-compress-program unzstd
+2026-12-06T16:48:32.7384868Z Cache restored successfully
+2026-12-06T16:48:32.7614510Z Cache restored from key: ccache-Linux-SukiSU-Ultra-oneplus_ace_6-perf-alpha-16.8

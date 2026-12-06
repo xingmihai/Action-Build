@@ -1,0 +1,71 @@
+﻿2026-12-06T17:09:42.1497056Z ##[group]Run cd kernel_workspace/kernel_platform/common
+2026-12-06T17:09:42.1497482Z [36;1mcd kernel_workspace/kernel_platform/common[0m
+2026-12-06T17:09:42.1497809Z [36;1mecho "正在启用内核级基带保护支持…"[0m
+2026-12-06T17:09:42.1498486Z [36;1mcurl -LSs https://raw.githubusercontent.com/vc-teahouse/Baseband-guard/main/setup.sh | bash[0m
+2026-12-06T17:09:42.1499204Z [36;1msed -i '/^config LSM$/,/^help$/{ /^[[:space:]]*default/ { /baseband_guard/! s/selinux/selinux,baseband_guard/ } }' ./security/Kconfig[0m
+2026-12-06T17:09:42.1517548Z shell: /usr/bin/bash -e {0}
+2026-12-06T17:09:42.1517865Z env:
+2026-12-06T17:09:42.1518102Z   CCACHE_COMPILERCHECK: none
+2026-12-06T17:09:42.1518725Z   CCACHE_NOHASHDIR: true
+2026-12-06T17:09:42.1519005Z   CCACHE_NOHARDLINK: true
+2026-12-06T17:09:42.1519283Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T17:09:42.1519565Z   CCACHE_MAXSIZE: 5G
+2026-12-06T17:09:42.1520081Z   FILE_CONF: oneplus_ace_6
+2026-12-06T17:09:42.1520439Z   FILE_BASE: OnePlusAce6
+2026-12-06T17:09:42.1520892Z   MANIFEST_REPO: OnePlusOSS
+2026-12-06T17:09:42.1521212Z   MANIFEST_REPO_NAME: kernel_manifest
+2026-12-06T17:09:42.1521571Z   MANIFEST_BRANCH: oneplus/sm8750
+2026-12-06T17:09:42.1521840Z   CPU: sm8750
+2026-12-06T17:09:42.1522112Z   ANDROID_VERSION: 16.0.0
+2026-12-06T17:09:42.1522397Z   ANDROID_SHORT_VERSION: 16
+2026-12-06T17:09:42.1522648Z   CPUD: sun
+2026-12-06T17:09:42.1522861Z   BUILD_METHOD: perf
+2026-12-06T17:09:42.1523124Z   CCACHE_DIR: /home/runner/.ccache_oneplus_ace_6
+2026-12-06T17:09:42.1523651Z   REJ_CHECKER: /home/runner/work/Action-Build/Action-Build/kernel_workspace/Action-Build/scripts/check_rejects.sh
+2026-12-06T17:09:42.1524146Z   KERNEL_REPOS: msm-kernel
+2026-12-06T17:09:42.1524408Z   KMI: android15-6.6
+2026-12-06T17:09:42.1524642Z   KANDROID_VERSION: android15
+2026-12-06T17:09:42.1524891Z   KERNEL_VERSION: 6.6
+2026-12-06T17:09:42.1525134Z   VERSIONLEVEL: 6
+2026-12-06T17:09:42.1525345Z   PATCHLEVEL: 6
+2026-12-06T17:09:42.1525569Z   SUBLEVEL: 118
+2026-12-06T17:09:42.1525777Z   CKERNEL_VERSION: 6.6.118
+2026-12-06T17:09:42.1526032Z   KERNEL_SHORT_PATCH_VERSION: 6_6
+2026-12-06T17:09:42.1526298Z   ENABLE_RUST: false
+2026-12-06T17:09:42.1526530Z   KSU_MANAGER_BRANCH: main
+2026-12-06T17:09:42.1526773Z   KSU_BUILTIN_BRANCH: builtin
+2026-12-06T17:09:42.1527031Z   KSU_VERSION_TAG: 3.1.7
+2026-12-06T17:09:42.1527260Z   KSUVER: 41327
+2026-12-06T17:09:42.1527683Z   BASH_ENV: /home/runner/work/Action-Build/Action-Build/kernel_workspace/Action-Build/scripts/check_rejects.sh
+2026-12-06T17:09:42.1528136Z   ZRAM_ALGO: lz4kd
+2026-12-06T17:09:42.1528524Z   ZRAM_ALGO_U: LZ4KD
+2026-12-06T17:09:42.1528846Z   ZRAM_SIZE: 8589934592
+2026-12-06T17:09:42.1529114Z ##[endgroup]
+2026-12-06T17:09:42.1614578Z 正在启用内核级基带保护支持…
+2026-12-06T17:09:42.2715597Z [+] Setting up Baseband-guard
+2026-12-06T17:09:42.2729587Z Cloning into '/home/runner/work/Action-Build/Action-Build/kernel_workspace/kernel_platform/common/Baseband-guard'...
+2026-12-06T17:09:42.6682609Z  - repo ready
+2026-12-06T17:09:42.6734811Z  - symlink created
+2026-12-06T17:09:42.6748050Z  - Makefile updated
+2026-12-06T17:09:42.6806626Z  - Kconfig updated
+2026-12-06T17:09:42.6820433Z Modern LSM infrastructure detected (GKI/Modern Kernel). Skipping Selinux patch.
+2026-12-06T17:09:42.6821660Z BBG will use standard LSM blob management.
+2026-12-06T17:09:42.6822229Z [+] Done.
+2026-12-06T17:09:42.6837917Z 
+2026-12-06T17:09:42.6838900Z Please manually set your defconfig, select one append to your defconfig:
+2026-12-06T17:09:42.6839689Z 
+2026-12-06T17:09:42.6855672Z if DEFAULT_SECURITY_SMACK enabled:
+2026-12-06T17:09:42.6856497Z CONFIG_LSM=landlock,lockdown,yama,loadpin,safesetid,smack,selinux,tomoyo,apparmor,bpf,baseband_guard
+2026-12-06T17:09:42.6857094Z 
+2026-12-06T17:09:42.6857217Z if DEFAULT_SECURITY_APPARMOR enabled:
+2026-12-06T17:09:42.6857714Z CONFIG_LSM=landlock,lockdown,yama,loadpin,safesetid,apparmor,selinux,smack,tomoyo,bpf,baseband_guard
+2026-12-06T17:09:42.6858111Z 
+2026-12-06T17:09:42.6858220Z if DEFAULT_SECURITY_TOMOYO enabled:
+2026-12-06T17:09:42.6858931Z CONFIG_LSM=landlock,lockdown,yama,loadpin,safesetid,tomoyo,bpf,baseband_guard
+2026-12-06T17:09:42.6859703Z 
+2026-12-06T17:09:42.6859847Z if DEFAULT_SECURITY_DAC enabled:
+2026-12-06T17:09:42.6860399Z CONFIG_LSM=landlock,lockdown,yama,loadpin,safesetid,bpf,baseband_guard
+2026-12-06T17:09:42.6860821Z 
+2026-12-06T17:09:42.6860934Z else:
+2026-12-06T17:09:42.6861557Z CONFIG_LSM=landlock,lockdown,yama,loadpin,safesetid,selinux,smack,tomoyo,apparmor,bpf,baseband_guard
+2026-12-06T17:09:42.6862604Z 

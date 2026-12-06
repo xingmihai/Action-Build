@@ -1,0 +1,33 @@
+﻿2026-12-06T16:48:19.9078177Z ##[group]Run df -h
+2026-12-06T16:48:19.9078731Z [36;1mdf -h[0m
+2026-12-06T16:48:19.9105378Z shell: /usr/bin/bash -e {0}
+2026-12-06T16:48:19.9105765Z env:
+2026-12-06T16:48:19.9106098Z   CCACHE_COMPILERCHECK: none
+2026-12-06T16:48:19.9106498Z   CCACHE_NOHASHDIR: true
+2026-12-06T16:48:19.9106909Z   CCACHE_NOHARDLINK: true
+2026-12-06T16:48:19.9107276Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T16:48:19.9107660Z   CCACHE_MAXSIZE: 5G
+2026-12-06T16:48:19.9107982Z   FILE_CONF: oneplus_ace_6
+2026-12-06T16:48:19.9108454Z   FILE_BASE: OnePlusAce6
+2026-12-06T16:48:19.9108806Z   MANIFEST_REPO: OnePlusOSS
+2026-12-06T16:48:19.9109162Z   MANIFEST_REPO_NAME: kernel_manifest
+2026-12-06T16:48:19.9109525Z   MANIFEST_BRANCH: oneplus/sm8750
+2026-12-06T16:48:19.9109840Z   CPU: sm8750
+2026-12-06T16:48:19.9110173Z   ANDROID_VERSION: 16.0.0
+2026-12-06T16:48:19.9110520Z   ANDROID_SHORT_VERSION: 16
+2026-12-06T16:48:19.9111276Z   CPUD: sun
+2026-12-06T16:48:19.9111583Z   BUILD_METHOD: perf
+2026-12-06T16:48:19.9111869Z ##[endgroup]
+2026-12-06T16:48:19.9171854Z Filesystem                   Size  Used Avail Use% Mounted on
+2026-12-06T16:48:19.9172386Z /dev/root                    145G  143G  2.0G  99% /
+2026-12-06T16:48:19.9172819Z tmpfs                        7.9G     0  7.9G   0% /dev/shm
+2026-12-06T16:48:19.9173544Z tmpfs                        3.2G  1.1M  3.2G   1% /run
+2026-12-06T16:48:19.9174024Z none                         1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
+2026-12-06T16:48:19.9174542Z none                         1.0M     0  1.0M   0% /run/credentials/systemd-resolved.service
+2026-12-06T16:48:19.9175070Z /dev/nvme0n1p13              989M   84M  838M  10% /boot
+2026-12-06T16:48:19.9175516Z /dev/nvme0n1p15              105M  6.3M   99M   7% /boot/efi
+2026-12-06T16:48:19.9176077Z none                         1.0M     0  1.0M   0% /run/credentials/systemd-networkd.service
+2026-12-06T16:48:19.9176564Z tmpfs                        1.6G  8.0K  1.6G   1% /run/user/1001
+2026-12-06T16:48:19.9177027Z none                         1.0M     0  1.0M   0% /run/credentials/serial-getty@ttyS0.service
+2026-12-06T16:48:19.9177583Z none                         1.0M     0  1.0M   0% /run/credentials/getty@tty1.service
+2026-12-06T16:48:19.9178163Z /dev/mapper/buildvg-buildlv   98G   42M   98G   1% /home/runner/work/Action-Build/Action-Build

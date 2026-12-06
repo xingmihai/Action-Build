@@ -1,0 +1,92 @@
+﻿2026-12-06T16:46:49.3910579Z ##[group]Run actions/checkout@v6
+2026-12-06T16:46:49.3911882Z with:
+2026-12-06T16:46:49.3912726Z   repository: xingmihai/Action-Build
+2026-12-06T16:46:49.3920576Z   token: ***
+2026-12-06T16:46:49.3921468Z   ssh-strict: true
+2026-12-06T16:46:49.3922346Z   ssh-user: git
+2026-12-06T16:46:49.3923205Z   persist-credentials: true
+2026-12-06T16:46:49.3924125Z   clean: true
+2026-12-06T16:46:49.3925029Z   sparse-checkout-cone-mode: true
+2026-12-06T16:46:49.3926088Z   fetch-depth: 1
+2026-12-06T16:46:49.3926917Z   fetch-tags: false
+2026-12-06T16:46:49.3927789Z   show-progress: true
+2026-12-06T16:46:49.3928884Z   lfs: false
+2026-12-06T16:46:49.3929776Z   submodules: false
+2026-12-06T16:46:49.3930742Z   set-safe-directory: true
+2026-12-06T16:46:49.3931750Z   allow-unsafe-pr-checkout: false
+2026-12-06T16:46:49.3932928Z env:
+2026-12-06T16:46:49.3933731Z   CCACHE_COMPILERCHECK: none
+2026-12-06T16:46:49.3934720Z   CCACHE_NOHASHDIR: true
+2026-12-06T16:46:49.3935666Z   CCACHE_NOHARDLINK: true
+2026-12-06T16:46:49.3936609Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T16:46:49.3937766Z   CCACHE_MAXSIZE: 5G
+2026-12-06T16:46:49.3938699Z ##[endgroup]
+2026-12-06T16:46:49.7062002Z Syncing repository: xingmihai/Action-Build
+2026-12-06T16:46:49.7066423Z ##[group]Getting Git version info
+2026-12-06T16:46:49.7067899Z Working directory is '/home/runner/work/Action-Build/Action-Build'
+2026-12-06T16:46:49.7070966Z [command]/usr/bin/git version
+2026-12-06T16:46:49.7072582Z git version 2.56.1
+2026-12-06T16:46:49.7086140Z ##[endgroup]
+2026-12-06T16:46:49.7102400Z Temporarily overriding HOME='/home/runner/work/_temp/f283f8e2-3a5b-4b0c-ac45-ad5a1a64be89' before making global git config changes
+2026-12-06T16:46:49.7106709Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T16:46:49.7110780Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Action-Build/Action-Build
+2026-12-06T16:46:49.7196075Z Deleting the contents of '/home/runner/work/Action-Build/Action-Build'
+2026-12-06T16:46:49.7204150Z ##[group]Determining repository object format
+2026-12-06T16:46:49.7206819Z ##[endgroup]
+2026-12-06T16:46:49.7209130Z ##[group]Initializing the repository
+2026-12-06T16:46:49.7213023Z [command]/usr/bin/git init /home/runner/work/Action-Build/Action-Build
+2026-12-06T16:46:49.7325390Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-06T16:46:49.7327515Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-06T16:46:49.7330345Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-06T16:46:49.7332343Z hint: call:
+2026-12-06T16:46:49.7333237Z hint:
+2026-12-06T16:46:49.7334495Z hint: 	git config --global init.defaultBranch <name>
+2026-12-06T16:46:49.7335980Z hint:
+2026-12-06T16:46:49.7337599Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-06T16:46:49.7340685Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-06T16:46:49.7342845Z hint:
+2026-12-06T16:46:49.7344314Z hint: 	git branch -m <name>
+2026-12-06T16:46:49.7345881Z hint:
+2026-12-06T16:46:49.7348079Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-06T16:46:49.7352023Z Initialized empty Git repository in /home/runner/work/Action-Build/Action-Build/.git/
+2026-12-06T16:46:49.7357323Z [command]/usr/bin/git remote add origin https://github.com/xingmihai/Action-Build
+2026-12-06T16:46:49.7419194Z ##[endgroup]
+2026-12-06T16:46:49.7420905Z ##[group]Disabling automatic garbage collection
+2026-12-06T16:46:49.7422572Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-06T16:46:49.7492162Z ##[endgroup]
+2026-12-06T16:46:49.7494182Z ##[group]Setting up auth
+2026-12-06T16:46:49.7495951Z Removing SSH command configuration
+2026-12-06T16:46:49.7497953Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T16:46:49.7538826Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T16:46:49.8075566Z Removing HTTP extra header
+2026-12-06T16:46:49.8081339Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T16:46:49.8121958Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T16:46:49.8339309Z Removing includeIf entries pointing to credentials config files
+2026-12-06T16:46:49.8344564Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T16:46:49.8379681Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T16:46:49.8612052Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-d8bdaa77-8e81-477f-a0c8-783d2f55b7e2.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-06T16:46:49.8646601Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Action-Build/Action-Build/.git.path /home/runner/work/_temp/git-credentials-d8bdaa77-8e81-477f-a0c8-783d2f55b7e2.config
+2026-12-06T16:46:49.8676657Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Action-Build/Action-Build/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-d8bdaa77-8e81-477f-a0c8-783d2f55b7e2.config
+2026-12-06T16:46:49.8708825Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-d8bdaa77-8e81-477f-a0c8-783d2f55b7e2.config
+2026-12-06T16:46:49.8738618Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-d8bdaa77-8e81-477f-a0c8-783d2f55b7e2.config
+2026-12-06T16:46:49.8763427Z ##[endgroup]
+2026-12-06T16:46:49.8764981Z ##[group]Fetching the repository
+2026-12-06T16:46:49.8771035Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +cf3e8991459098560c3f2c343ec77d366450e196:refs/remotes/origin/SukiSU-Ultra
+2026-12-06T16:46:50.8972815Z From https://github.com/xingmihai/Action-Build
+2026-12-06T16:46:50.8974248Z  * [new ref]         cf3e8991459098560c3f2c343ec77d366450e196 -> origin/SukiSU-Ultra
+2026-12-06T16:46:50.8985997Z [command]/usr/bin/git branch --list --remote origin/SukiSU-Ultra
+2026-12-06T16:46:50.9011190Z   origin/SukiSU-Ultra
+2026-12-06T16:46:50.9025959Z [command]/usr/bin/git rev-parse refs/remotes/origin/SukiSU-Ultra
+2026-12-06T16:46:50.9041494Z cf3e8991459098560c3f2c343ec77d366450e196
+2026-12-06T16:46:50.9046152Z ##[endgroup]
+2026-12-06T16:46:50.9047768Z ##[group]Determining the checkout info
+2026-12-06T16:46:50.9049715Z ##[endgroup]
+2026-12-06T16:46:50.9051443Z [command]/usr/bin/git sparse-checkout disable
+2026-12-06T16:46:50.9104032Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-06T16:46:50.9123915Z ##[group]Checking out the ref
+2026-12-06T16:46:50.9127179Z [command]/usr/bin/git checkout --progress --force -B SukiSU-Ultra refs/remotes/origin/SukiSU-Ultra
+2026-12-06T16:46:51.0074889Z Switched to a new branch 'SukiSU-Ultra'
+2026-12-06T16:46:51.0079840Z branch 'SukiSU-Ultra' set up to track 'origin/SukiSU-Ultra'.
+2026-12-06T16:46:51.0084440Z ##[endgroup]
+2026-12-06T16:46:51.0125828Z [command]/usr/bin/git log -1 --format=%H
+2026-12-06T16:46:51.0145789Z cf3e8991459098560c3f2c343ec77d366450e196

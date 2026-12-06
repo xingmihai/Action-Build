@@ -1,0 +1,339 @@
+﻿2026-12-06T17:09:42.8594550Z ##[group]Run cd kernel_workspace/kernel_platform/common
+2026-12-06T17:09:42.8595387Z [36;1mcd kernel_workspace/kernel_platform/common[0m
+2026-12-06T17:09:42.8595782Z [36;1m# 脚本与内置模板全部内联：Maximize Build Space 之后 checkout 工作区[0m
+2026-12-06T17:09:42.8596131Z [36;1m# 不保证保留 scripts/，依赖外部文件曾让本步骤报 Errno 2。[0m
+2026-12-06T17:09:42.8596437Z [36;1mWORK=/tmp/fakeproc[0m
+2026-12-06T17:09:42.8596719Z [36;1mmkdir -p "$WORK/config"[0m
+2026-12-06T17:09:42.8597022Z [36;1mcat > "$WORK/apply_fake_cmdline.py" <<'PYEOF'[0m
+2026-12-06T17:09:42.8597338Z [36;1m#!/usr/bin/env python3[0m
+2026-12-06T17:09:42.8597602Z [36;1m# -*- coding: utf-8 -*-[0m
+2026-12-06T17:09:42.8597857Z [36;1m"""[0m
+2026-12-06T17:09:42.8598162Z [36;1mBuild-time /proc/cmdline + /proc/bootconfig spoof injector.[0m
+2026-12-06T17:09:42.8598836Z [36;1m[0m
+2026-12-06T17:09:42.8599118Z [36;1mWhy this exists[0m
+2026-12-06T17:09:42.8599443Z [36;1m---------------[0m
+2026-12-06T17:09:42.8599975Z [36;1mUpstream SUSFS has CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG, but it keeps[0m
+2026-12-06T17:09:42.8600517Z [36;1mONE fake buffer and hooks only ONE /proc file per kernel flavour:[0m
+2026-12-06T17:09:42.8600912Z [36;1m  * non-GKI branch -> fs/proc/cmdline.c[0m
+2026-12-06T17:09:42.8601238Z [36;1m  * GKI 6.6 branch -> fs/proc/bootconfig.c[0m
+2026-12-06T17:09:42.8601613Z [36;1mOn a GKI device /proc/cmdline therefore still leaks the real[0m
+2026-12-06T17:09:42.8602035Z [36;1m`module_blacklist=...`, `verifiedbootstate=orange`, etc.[0m
+2026-12-06T17:09:42.8602364Z [36;1m[0m
+2026-12-06T17:09:42.8602670Z [36;1mThis script adds a second, independent, compile-time buffer for[0m
+2026-12-06T17:09:42.8603126Z [36;1m/proc/cmdline and a compile-time default for /proc/bootconfig.  Both are[0m
+2026-12-06T17:09:42.8603586Z [36;1mdriven by the workflow inputs, so the spoof is baked into Image:[0m
+2026-12-06T17:09:42.8604182Z [36;1m  * no userspace module, no ksud supercall, no manager SAF picker needed[0m
+2026-12-06T17:09:42.8604638Z [36;1m  * survives safe mode (safe mode only disables userspace modules)[0m
+2026-12-06T17:09:42.8605105Z [36;1m  * PID 1 (init) is deliberately excluded so ro.boot.* props and the[0m
+2026-12-06T17:09:42.8605536Z [36;1m    real module_blacklist= keep working during first-stage init.[0m
+2026-12-06T17:09:42.8605889Z [36;1m"""[0m
+2026-12-06T17:09:42.8606109Z [36;1mimport os[0m
+2026-12-06T17:09:42.8606338Z [36;1mimport sys[0m
+2026-12-06T17:09:42.8606567Z [36;1m[0m
+2026-12-06T17:09:42.8606902Z [36;1mMAX = 8191  # keep in sync with SUSFS_FAKE_CMDLINE_OR_BOOTCONFIG_SIZE[0m
+2026-12-06T17:09:42.8607241Z [36;1m[0m
+2026-12-06T17:09:42.8607435Z [36;1m[0m
+2026-12-06T17:09:42.8607645Z [36;1mdef die(msg):[0m
+2026-12-06T17:09:42.8607905Z [36;1m    print("::error::[fake-proc] " + msg)[0m
+2026-12-06T17:09:42.8608201Z [36;1m    sys.exit(1)[0m
+2026-12-06T17:09:42.8608635Z [36;1m[0m
+2026-12-06T17:09:42.8608832Z [36;1m[0m
+2026-12-06T17:09:42.8609055Z [36;1mdef make_literal(s):[0m
+2026-12-06T17:09:42.8609340Z [36;1m    """Simpler, correct literal builder."""[0m
+2026-12-06T17:09:42.8609640Z [36;1m    parts = [][0m
+2026-12-06T17:09:42.8609901Z [36;1m    for line in s.split("\n"):[0m
+2026-12-06T17:09:42.8610170Z [36;1m        esc = [][0m
+2026-12-06T17:09:42.8610411Z [36;1m        for ch in line:[0m
+2026-12-06T17:09:42.8610661Z [36;1m            o = ord(ch)[0m
+2026-12-06T17:09:42.8610910Z [36;1m            if ch == "\\":[0m
+2026-12-06T17:09:42.8611193Z [36;1m                esc.append("\\\\")[0m
+2026-12-06T17:09:42.8611470Z [36;1m            elif ch == '"':[0m
+2026-12-06T17:09:42.8611744Z [36;1m                esc.append('\\"')[0m
+2026-12-06T17:09:42.8612013Z [36;1m            elif ch == "\t":[0m
+2026-12-06T17:09:42.8612277Z [36;1m                esc.append("\\t")[0m
+2026-12-06T17:09:42.8612555Z [36;1m            elif ch == "\r":[0m
+2026-12-06T17:09:42.8612815Z [36;1m                esc.append("\\r")[0m
+2026-12-06T17:09:42.8613083Z [36;1m            elif 32 <= o < 127:[0m
+2026-12-06T17:09:42.8613479Z [36;1m                esc.append(ch)[0m
+2026-12-06T17:09:42.8613744Z [36;1m            elif o < 32:[0m
+2026-12-06T17:09:42.8614041Z [36;1m                esc.append("\\x%02x" % o)[0m
+2026-12-06T17:09:42.8614323Z [36;1m            else:[0m
+2026-12-06T17:09:42.8614571Z [36;1m                esc.append(ch)[0m
+2026-12-06T17:09:42.8614865Z [36;1m        parts.append("".join(esc))[0m
+2026-12-06T17:09:42.8615211Z [36;1m    # every line except the last gets an explicit trailing \n[0m
+2026-12-06T17:09:42.8615561Z [36;1m    body = ""[0m
+2026-12-06T17:09:42.8615810Z [36;1m    for i, p in enumerate(parts):[0m
+2026-12-06T17:09:42.8616091Z [36;1m        body += '    "' + p[0m
+2026-12-06T17:09:42.8616362Z [36;1m        if i < len(parts) - 1:[0m
+2026-12-06T17:09:42.8616619Z [36;1m            body += '\\n"\n'[0m
+2026-12-06T17:09:42.8616870Z [36;1m        else:[0m
+2026-12-06T17:09:42.8617117Z [36;1m            if not s.endswith("\n"):[0m
+2026-12-06T17:09:42.8617392Z [36;1m                body += '\\n'[0m
+2026-12-06T17:09:42.8617664Z [36;1m            body += '"\n'[0m
+2026-12-06T17:09:42.8617915Z [36;1m    return body[0m
+2026-12-06T17:09:42.8618141Z [36;1m[0m
+2026-12-06T17:09:42.8618529Z [36;1m[0m
+2026-12-06T17:09:42.8618790Z [36;1mdef hook_source(path, sig_fragment, which, root):[0m
+2026-12-06T17:09:42.8619138Z [36;1m    full = os.path.join(root, path)[0m
+2026-12-06T17:09:42.8619435Z [36;1m    if not os.path.isfile(full):[0m
+2026-12-06T17:09:42.8619774Z [36;1m        die("missing %s (SUSFS patch not applied?)" % path)[0m
+2026-12-06T17:09:42.8620193Z [36;1m    with open(full, "r", encoding="utf-8", errors="replace") as f:[0m
+2026-12-06T17:09:42.8620589Z [36;1m        lines = f.read().splitlines(keepends=True)[0m
+2026-12-06T17:09:42.8620896Z [36;1m[0m
+2026-12-06T17:09:42.8621392Z [36;1m    if any("susfs_builtin_fake_show" in l for l in lines):[0m
+2026-12-06T17:09:42.8621860Z [36;1m        print("[fake-proc] %s already hooked" % path)[0m
+2026-12-06T17:09:42.8622255Z [36;1m        return[0m
+2026-12-06T17:09:42.8622527Z [36;1m[0m
+2026-12-06T17:09:42.8622785Z [36;1m    idx = None[0m
+2026-12-06T17:09:42.8623075Z [36;1m    for i, l in enumerate(lines):[0m
+2026-12-06T17:09:42.8623456Z [36;1m        if sig_fragment in l and "static int" in l:[0m
+2026-12-06T17:09:42.8623818Z [36;1m            idx = i[0m
+2026-12-06T17:09:42.8624084Z [36;1m            break[0m
+2026-12-06T17:09:42.8624376Z [36;1m    if idx is None:[0m
+2026-12-06T17:09:42.8624750Z [36;1m        die("cannot find show() in %s; first 25 lines:\n%s" %[0m
+2026-12-06T17:09:42.8625312Z [36;1m            (path, "".join(lines[:25])))[0m
+2026-12-06T17:09:42.8625831Z [36;1m    if idx + 1 >= len(lines) or lines[idx + 1].strip() != "{":[0m
+2026-12-06T17:09:42.8626514Z [36;1m        die("unexpected layout after show() in %s: %r" % (path, lines[idx:idx + 3]))[0m
+2026-12-06T17:09:42.8627081Z [36;1m[0m
+2026-12-06T17:09:42.8627359Z [36;1m    ins = [[0m
+2026-12-06T17:09:42.8627912Z [36;1m        "\t/* builtin fake cmdline/bootconfig (fs/susfs_builtin_fake.c) */\n",[0m
+2026-12-06T17:09:42.8628864Z [36;1m        "\textern int susfs_builtin_fake_show(struct seq_file *m, int which);\n",[0m
+2026-12-06T17:09:42.8629526Z [36;1m        "\tif (susfs_builtin_fake_show(m, %d))\n" % which,[0m
+2026-12-06T17:09:42.8630048Z [36;1m        "\t\treturn 0;\n",[0m
+2026-12-06T17:09:42.8630401Z [36;1m    ][0m
+2026-12-06T17:09:42.8630719Z [36;1m    lines[idx + 2:idx + 2] = ins[0m
+2026-12-06T17:09:42.8631154Z [36;1m    with open(full, "w", encoding="utf-8") as f:[0m
+2026-12-06T17:09:42.8631483Z [36;1m        f.writelines(lines)[0m
+2026-12-06T17:09:42.8631812Z [36;1m    print("[fake-proc] hooked %s (which=%d)" % (path, which))[0m
+2026-12-06T17:09:42.8632129Z [36;1m[0m
+2026-12-06T17:09:42.8632333Z [36;1m[0m
+2026-12-06T17:09:42.8632596Z [36;1mC_SRC = r'''// SPDX-License-Identifier: GPL-2.0[0m
+2026-12-06T17:09:42.8632903Z [36;1m/*[0m
+2026-12-06T17:09:42.8633166Z [36;1m * Builtin /proc/cmdline + /proc/bootconfig spoof.[0m
+2026-12-06T17:09:42.8633672Z [36;1m * Generated at build time from the workflow inputs.[0m
+2026-12-06T17:09:42.8633994Z [36;1m *[0m
+2026-12-06T17:09:42.8634315Z [36;1m * Two independent buffers, because GKI wants a *bootconfig*-formatted[0m
+2026-12-06T17:09:42.8634764Z [36;1m * (key = "value" per line) file while /proc/cmdline is a single[0m
+2026-12-06T17:09:42.8635203Z [36;1m * space-separated line.  Upstream SUSFS only ships one buffer.[0m
+2026-12-06T17:09:42.8635546Z [36;1m *[0m
+2026-12-06T17:09:42.8635866Z [36;1m * PID 1 (init) is intentionally excluded: it derives ro.boot.* props and[0m
+2026-12-06T17:09:42.8636325Z [36;1m * the real module_blacklist= from /proc/cmdline during first stage.[0m
+2026-12-06T17:09:42.8636789Z [36;1m * Everything else (including `su -c cat /proc/cmdline`) sees the fake.[0m
+2026-12-06T17:09:42.8637152Z [36;1m */[0m
+2026-12-06T17:09:42.8637372Z [36;1m#include <linux/seq_file.h>[0m
+2026-12-06T17:09:42.8637652Z [36;1m#include <linux/sched.h>[0m
+2026-12-06T17:09:42.8637924Z [36;1m#include <linux/cred.h>[0m
+2026-12-06T17:09:42.8638201Z [36;1m#include <linux/compiler.h>[0m
+2026-12-06T17:09:42.8638776Z [36;1m#include <linux/string.h>[0m
+2026-12-06T17:09:42.8639072Z [36;1m#include "susfs_builtin_fake_data.h"[0m
+2026-12-06T17:09:42.8639366Z [36;1m[0m
+2026-12-06T17:09:42.8639642Z [36;1mint susfs_builtin_fake_show(struct seq_file *m, int which)[0m
+2026-12-06T17:09:42.8639969Z [36;1m{[0m
+2026-12-06T17:09:42.8640204Z [36;1m	const char *s;[0m
+2026-12-06T17:09:42.8640436Z [36;1m	size_t n;[0m
+2026-12-06T17:09:42.8640659Z [36;1m[0m
+2026-12-06T17:09:42.8640881Z [36;1m	if (unlikely(current->pid == 1))[0m
+2026-12-06T17:09:42.8641149Z [36;1m		return 0;[0m
+2026-12-06T17:09:42.8641372Z [36;1m[0m
+2026-12-06T17:09:42.8641674Z [36;1m	s = which ? susfs_builtin_fake_bootconfig : susfs_builtin_fake_cmdline;[0m
+2026-12-06T17:09:42.8642118Z [36;1m	if (!s[0])[0m
+2026-12-06T17:09:42.8642348Z [36;1m		return 0;[0m
+2026-12-06T17:09:42.8642560Z [36;1m[0m
+2026-12-06T17:09:42.8642771Z [36;1m	seq_puts(m, s);[0m
+2026-12-06T17:09:42.8643008Z [36;1m	n = strlen(s);[0m
+2026-12-06T17:09:42.8643248Z [36;1m	if (n && s[n - 1] != '\n')[0m
+2026-12-06T17:09:42.8643521Z [36;1m		seq_putc(m, '\n');[0m
+2026-12-06T17:09:42.8643765Z [36;1m	return 1;[0m
+2026-12-06T17:09:42.8643977Z [36;1m}[0m
+2026-12-06T17:09:42.8644184Z [36;1m'''[0m
+2026-12-06T17:09:42.8644381Z [36;1m[0m
+2026-12-06T17:09:42.8644581Z [36;1m[0m
+2026-12-06T17:09:42.8644773Z [36;1mdef main():[0m
+2026-12-06T17:09:42.8645075Z [36;1m    mode = (os.environ.get("SPOOF_MODE") or "off").strip().lower()[0m
+2026-12-06T17:09:42.8645440Z [36;1m    if mode == "off":[0m
+2026-12-06T17:09:42.8645740Z [36;1m        print("[fake-proc] off: nothing injected")[0m
+2026-12-06T17:09:42.8646054Z [36;1m        return[0m
+2026-12-06T17:09:42.8646279Z [36;1m[0m
+2026-12-06T17:09:42.8646512Z [36;1m    root = os.environ.get("KSU_ROOT") or "."[0m
+2026-12-06T17:09:42.8646871Z [36;1m    builtin_dir = os.environ.get("BUILTIN_DIR") or "."[0m
+2026-12-06T17:09:42.8647179Z [36;1m[0m
+2026-12-06T17:09:42.8647388Z [36;1m    SEP = "-----BOOTCONFIG-----"[0m
+2026-12-06T17:09:42.8647715Z [36;1m    custom_raw = os.environ.get("FAKE_TEXTS") or ""[0m
+2026-12-06T17:09:42.8648007Z [36;1m[0m
+2026-12-06T17:09:42.8648216Z [36;1m    def load(kind):[0m
+2026-12-06T17:09:42.8648592Z [36;1m        if mode == "custom":[0m
+2026-12-06T17:09:42.8648889Z [36;1m            if SEP not in custom_raw:[0m
+2026-12-06T17:09:42.8649260Z [36;1m                die("SPOOF_MODE=custom 但 FAKE_TEXTS 缺少分隔行 %s" % SEP)[0m
+2026-12-06T17:09:42.8649625Z [36;1m            a, b = custom_raw.split(SEP, 1)[0m
+2026-12-06T17:09:42.8649998Z [36;1m            return (a if kind == "cmdline" else b).strip("\n") + "\n"[0m
+2026-12-06T17:09:42.8650426Z [36;1m        p = os.path.join(builtin_dir, "config", "fake_%s.txt" % kind)[0m
+2026-12-06T17:09:42.8650788Z [36;1m        if not os.path.isfile(p):[0m
+2026-12-06T17:09:42.8651109Z [36;1m            die("builtin template missing: %s" % p)[0m
+2026-12-06T17:09:42.8651525Z [36;1m        with open(p, "r", encoding="utf-8") as f:[0m
+2026-12-06T17:09:42.8651841Z [36;1m            return f.read()[0m
+2026-12-06T17:09:42.8652118Z [36;1m[0m
+2026-12-06T17:09:42.8652334Z [36;1m    cmdline = load("cmdline")[0m
+2026-12-06T17:09:42.8652629Z [36;1m    bootconfig = load("bootconfig")[0m
+2026-12-06T17:09:42.8652922Z [36;1m[0m
+2026-12-06T17:09:42.8653220Z [36;1m    for name, text in (("cmdline", cmdline), ("bootconfig", bootconfig)):[0m
+2026-12-06T17:09:42.8653598Z [36;1m        if "\x00" in text:[0m
+2026-12-06T17:09:42.8653904Z [36;1m            die("FAKE_TEXTS 中 %s 段含 NUL" % name.upper())[0m
+2026-12-06T17:09:42.8654234Z [36;1m        b = len(text.encode("utf-8"))[0m
+2026-12-06T17:09:42.8654525Z [36;1m        if b == 0:[0m
+2026-12-06T17:09:42.8654878Z [36;1m            die("FAKE_TEXTS 中 %s 段为空" % name.upper())[0m
+2026-12-06T17:09:42.8655188Z [36;1m        if b >= MAX:[0m
+2026-12-06T17:09:42.8655543Z [36;1m            die("FAKE_TEXTS 中 %s 段太大 (%d bytes, max %d)" % (name.upper(), b, MAX - 1))[0m
+2026-12-06T17:09:42.8655936Z [36;1m        if not text.endswith("\n"):[0m
+2026-12-06T17:09:42.8656225Z [36;1m            text += "\n"[0m
+2026-12-06T17:09:42.8656482Z [36;1m        if name == "cmdline":[0m
+2026-12-06T17:09:42.8656750Z [36;1m            cmdline = text[0m
+2026-12-06T17:09:42.8657009Z [36;1m        else:[0m
+2026-12-06T17:09:42.8657380Z [36;1m            bootconfig = text[0m
+2026-12-06T17:09:42.8657701Z [36;1m        print("[fake-proc] %s: %d bytes, %d lines" %[0m
+2026-12-06T17:09:42.8658094Z [36;1m              (name, len(text.encode("utf-8")), text.count("\n")))[0m
+2026-12-06T17:09:42.8658516Z [36;1m[0m
+2026-12-06T17:09:42.8658748Z [36;1m    if "module_blacklist=" in cmdline:[0m
+2026-12-06T17:09:42.8659159Z [36;1m        print("::warning::[fake-proc] fake cmdline still contains module_blacklist= "[0m
+2026-12-06T17:09:42.8659585Z [36;1m              "-- detectors can still see it")[0m
+2026-12-06T17:09:42.8659869Z [36;1m[0m
+2026-12-06T17:09:42.8660099Z [36;1m    fs = os.path.join(root, "fs")[0m
+2026-12-06T17:09:42.8660387Z [36;1m    if not os.path.isdir(fs):[0m
+2026-12-06T17:09:42.8660683Z [36;1m        die("kernel fs/ not found at %s" % fs)[0m
+2026-12-06T17:09:42.8660973Z [36;1m[0m
+2026-12-06T17:09:42.8661173Z [36;1m    hdr = ([0m
+2026-12-06T17:09:42.8661513Z [36;1m        "/* Generated by scripts/apply_fake_cmdline.py -- do not edit. */\n"[0m
+2026-12-06T17:09:42.8661902Z [36;1m        "#ifndef _SUSFS_BUILTIN_FAKE_DATA_H\n"[0m
+2026-12-06T17:09:42.8662224Z [36;1m        "#define _SUSFS_BUILTIN_FAKE_DATA_H\n\n"[0m
+2026-12-06T17:09:42.8662583Z [36;1m        "static const char susfs_builtin_fake_cmdline[] =\n"[0m
+2026-12-06T17:09:42.8662927Z [36;1m        + make_literal(cmdline) + ";\n\n"[0m
+2026-12-06T17:09:42.8663278Z [36;1m        "static const char susfs_builtin_fake_bootconfig[] =\n"[0m
+2026-12-06T17:09:42.8663629Z [36;1m        + make_literal(bootconfig) + ";\n\n"[0m
+2026-12-06T17:09:42.8663915Z [36;1m        "#endif\n"[0m
+2026-12-06T17:09:42.8664164Z [36;1m    )[0m
+2026-12-06T17:09:42.8664512Z [36;1m    with open(os.path.join(fs, "susfs_builtin_fake_data.h"), "w", encoding="utf-8") as f:[0m
+2026-12-06T17:09:42.8664927Z [36;1m        f.write(hdr)[0m
+2026-12-06T17:09:42.8665286Z [36;1m    with open(os.path.join(fs, "susfs_builtin_fake.c"), "w", encoding="utf-8") as f:[0m
+2026-12-06T17:09:42.8665669Z [36;1m        f.write(C_SRC)[0m
+2026-12-06T17:09:42.8665922Z [36;1m[0m
+2026-12-06T17:09:42.8666149Z [36;1m    mk = os.path.join(fs, "Makefile")[0m
+2026-12-06T17:09:42.8666513Z [36;1m    with open(mk, "r", encoding="utf-8", errors="replace") as f:[0m
+2026-12-06T17:09:42.8666851Z [36;1m        mk_text = f.read()[0m
+2026-12-06T17:09:42.8667147Z [36;1m    if "susfs_builtin_fake.o" not in mk_text:[0m
+2026-12-06T17:09:42.8667486Z [36;1m        with open(mk, "a", encoding="utf-8") as f:[0m
+2026-12-06T17:09:42.8667919Z [36;1m            f.write("\n# builtin cmdline/bootconfig spoof\nobj-y += susfs_builtin_fake.o\n")[0m
+2026-12-06T17:09:42.8668554Z [36;1m        print("[fake-proc] fs/Makefile += susfs_builtin_fake.o")[0m
+2026-12-06T17:09:42.8668886Z [36;1m[0m
+2026-12-06T17:09:42.8669214Z [36;1m    hook_source("fs/proc/cmdline.c", "cmdline_proc_show(struct seq_file", 0, root)[0m
+2026-12-06T17:09:42.8669746Z [36;1m    hook_source("fs/proc/bootconfig.c", "boot_config_proc_show(struct seq_file", 1, root)[0m
+2026-12-06T17:09:42.8670136Z [36;1m[0m
+2026-12-06T17:09:42.8670468Z [36;1m    print("[fake-proc] done. cmdline head: %s" % cmdline[:160].replace("\n", "\\n"))[0m
+2026-12-06T17:09:42.8670978Z [36;1m    print("[fake-proc] done. bootconfig head: %s" % bootconfig[:160].replace("\n", "\\n"))[0m
+2026-12-06T17:09:42.8671376Z [36;1m[0m
+2026-12-06T17:09:42.8671634Z [36;1m[0m
+2026-12-06T17:09:42.8671839Z [36;1mif __name__ == "__main__":[0m
+2026-12-06T17:09:42.8672105Z [36;1m    main()[0m
+2026-12-06T17:09:42.8672326Z [36;1mPYEOF[0m
+2026-12-06T17:09:42.8672591Z [36;1mcat > "$WORK/config/fake_cmdline.txt" <<'CMDEOF'[0m
+2026-12-06T17:09:42.8676522Z [36;1mlog_buf_len=512K loglevel=6 cpufreq.default_governor=performance sysctl.kernel.sched_pelt_multiplier=4 no-steal-acc kpti=0 swiotlb=0 loop.max_part=7 irqaffinity=0-1 pcie_ports=compat printk.console_no_auto_verbose=0 kasan=off rcupdate.rcu_expedited=1 rcu_nocbs=0-7 kernel.panic_on_rcu_stall=1 disable_dma32=on cgroup_disable=pressure fw_devlink.strict=1 can.stats_timer=0 pci-msm-drv.pcie_sm_regs=0x1D07000,0x1040,0x1048,0x3000,0x1 ftrace_dump_on_oops slub_debug=- minidump.stack_dump=true video=vfb:640x400,bpp=32,memsize=3072000 log_buf_len=2M nosoftlockup console=ttynull qcom_geni_serial.con_enabled=0 nohugevmalloc bootconfig buildvariant=user  oplusboot.mode=reboot phx_rus_conf.main_on=1 phx_rus_conf.recovery_method=2 phx_rus_conf.kernel_time=240 phx_rus_conf.android_time=250 oplusboot.prjname=24851 oplusboot.serialno=bf62691f oplusboot.rpmb_enabled=1 oplus.avbkeysha256=1799b97e6a3d4daa0e76710d7492aaccc97ea12d9673fc58e72ce7d3ab16d8c6 oplusboot.secure_type=3 device_info.ddr_info=6|8|1|6|16 oplusboot.sku=7 oplus_region=151 escape_mode=0 oplusboot.verifiedbootstate=green msm_drm.dsi_display0=qcom,mdss_dsi_panel_AA605_P_7_A0020_dsc_cmd:PanelID-0x009A0501:PanelSN-0x0E0B160621290008:PcbVersion-0x28: oplus_bsp_tp_custom.dsi_display0=mdss_dsi_panel_AA605_P_7_A0020_dsc_cmd:synaptics-s3910 touch_panel0=0:synaptics-s3910:tianma rootwait ro init=/init silent_boot.mode=nonsilent[0m
+2026-12-06T17:09:42.8680821Z [36;1mCMDEOF[0m
+2026-12-06T17:09:42.8681114Z [36;1mcat > "$WORK/config/fake_bootconfig.txt" <<'BCFG'[0m
+2026-12-06T17:09:42.8681476Z [36;1mandroidboot.hardware = "qcom"[0m
+2026-12-06T17:09:42.8681791Z [36;1mandroidboot.memcg = "1"[0m
+2026-12-06T17:09:42.8682114Z [36;1mandroidboot.usbcontroller = "a600000.dwc3"[0m
+2026-12-06T17:09:42.8682493Z [36;1mandroidboot.load_modules_parallel = "true"[0m
+2026-12-06T17:09:42.8682895Z [36;1mandroidboot.hypervisor.protected_vm.supported = "true"[0m
+2026-12-06T17:09:42.8683284Z [36;1mandroidboot.vendor.qspa = "true"[0m
+2026-12-06T17:09:42.8683626Z [36;1mandroidboot.vendor.qspa.gpu = "enabled"[0m
+2026-12-06T17:09:42.8683980Z [36;1mandroidboot.vendor.qspa.video = "enabled"[0m
+2026-12-06T17:09:42.8684344Z [36;1mandroidboot.vendor.qspa.camera = "enabled"[0m
+2026-12-06T17:09:42.8684701Z [36;1mandroidboot.vendor.qspa.display = "enabled"[0m
+2026-12-06T17:09:42.8685054Z [36;1mandroidboot.vendor.qspa.audio = "enabled"[0m
+2026-12-06T17:09:42.8685408Z [36;1mandroidboot.vendor.qspa.modem = "enabled"[0m
+2026-12-06T17:09:42.8685768Z [36;1mandroidboot.vendor.qspa.wlan = "enabled"[0m
+2026-12-06T17:09:42.8686128Z [36;1mandroidboot.vendor.qspa.comp = "enabled"[0m
+2026-12-06T17:09:42.8686484Z [36;1mandroidboot.vendor.qspa.sensors = "enabled"[0m
+2026-12-06T17:09:42.8686843Z [36;1mandroidboot.vendor.qspa.npu = "enabled"[0m
+2026-12-06T17:09:42.8687196Z [36;1mandroidboot.vendor.qspa.spss = "enabled"[0m
+2026-12-06T17:09:42.8687534Z [36;1mandroidboot.vendor.qspa.nav = "enabled"[0m
+2026-12-06T17:09:42.8687952Z [36;1mandroidboot.vendor.qspa.comp1 = "enabled"[0m
+2026-12-06T17:09:42.8688441Z [36;1mandroidboot.vendor.qspa.display1 = "enabled"[0m
+2026-12-06T17:09:42.8688804Z [36;1mandroidboot.vendor.qspa.nsp = "enabled"[0m
+2026-12-06T17:09:42.8689148Z [36;1mandroidboot.vendor.qspa.eva = "enabled"[0m
+2026-12-06T17:09:42.8689467Z [36;1mandroidboot.serialconsole = "0"[0m
+2026-12-06T17:09:42.8689796Z [36;1mandroidboot.bootdevice = "1d84000.ufshc"[0m
+2026-12-06T17:09:42.8690148Z [36;1mandroidboot.boot_devices = "soc/1d84000.ufshc"[0m
+2026-12-06T17:09:42.8690485Z [36;1mandroidboot.prjname = "24851"[0m
+2026-12-06T17:09:42.8690798Z [36;1mandroidboot.mode = "reboot"[0m
+2026-12-06T17:09:42.8691120Z [36;1mandroidboot.product.hardware.sku = "7"[0m
+2026-12-06T17:09:42.8691546Z [36;1mandroidboot.chipecid = "0000045abf62691f"[0m
+2026-12-06T17:09:42.8691867Z [36;1mandroidboot.chipid = "bf62691f"[0m
+2026-12-06T17:09:42.8692181Z [36;1mandroidboot.oplus.fstab = "default"[0m
+2026-12-06T17:09:42.8692532Z [36;1mandroidboot.serialno = "3B15CG00JUJ00000"[0m
+2026-12-06T17:09:42.8692866Z [36;1mandroidboot.baseband = "msm"[0m
+2026-12-06T17:09:42.8693186Z [36;1mandroidboot.dtbo_idx = "7"[0m
+2026-12-06T17:09:42.8693488Z [36;1mandroidboot.dtb_idx = "2"[0m
+2026-12-06T17:09:42.8693800Z [36;1mandroidboot.force_normal_boot = "0"[0m
+2026-12-06T17:09:42.8694147Z [36;1mandroidboot.fstab_suffix = "default"[0m
+2026-12-06T17:09:42.8694498Z [36;1mandroidboot.verifiedbootstate = "green"[0m
+2026-12-06T17:09:42.8694854Z [36;1mandroidboot.flash.locked = "1"[0m
+2026-12-06T17:09:42.8695174Z [36;1mandroidboot.keymaster = "1"[0m
+2026-12-06T17:09:42.8695602Z [36;1mandroidboot.vbmeta.device = "PARTUUID=528cde00-34bd-7246-a832-b7a7bf774887"[0m
+2026-12-06T17:09:42.8696082Z [36;1mandroidboot.vbmeta.avb_version = "1.2"[0m
+2026-12-06T17:09:42.8696431Z [36;1mandroidboot.vbmeta.device_state = "locked"[0m
+2026-12-06T17:09:42.8696787Z [36;1mandroidboot.vbmeta.hash_alg = "sha256"[0m
+2026-12-06T17:09:42.8697124Z [36;1mandroidboot.vbmeta.size = "19776"[0m
+2026-12-06T17:09:42.8697619Z [36;1mandroidboot.vbmeta.digest = "0bb0bb88b6626434c233d887efd331e700538466ed165fa24aa20489d6cf7bf9"[0m
+2026-12-06T17:09:42.8698152Z [36;1mandroidboot.veritymode = "enforcing"[0m
+2026-12-06T17:09:42.8698593Z [36;1mandroidboot.veritymode.managed = "yes"[0m
+2026-12-06T17:09:42.8698938Z [36;1mandroidboot.slot_suffix = "_b"[0m
+2026-12-06T17:09:42.8699231Z [36;1mBCFG[0m
+2026-12-06T17:09:42.8699533Z [36;1mBUILTIN_DIR="$WORK" python3 "$WORK/apply_fake_cmdline.py"[0m
+2026-12-06T17:09:42.8723355Z shell: /usr/bin/bash -e {0}
+2026-12-06T17:09:42.8723642Z env:
+2026-12-06T17:09:42.8723894Z   CCACHE_COMPILERCHECK: none
+2026-12-06T17:09:42.8724171Z   CCACHE_NOHASHDIR: true
+2026-12-06T17:09:42.8724423Z   CCACHE_NOHARDLINK: true
+2026-12-06T17:09:42.8724707Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T17:09:42.8724979Z   CCACHE_MAXSIZE: 5G
+2026-12-06T17:09:42.8725216Z   FILE_CONF: oneplus_ace_6
+2026-12-06T17:09:42.8725488Z   FILE_BASE: OnePlusAce6
+2026-12-06T17:09:42.8725737Z   MANIFEST_REPO: OnePlusOSS
+2026-12-06T17:09:42.8726011Z   MANIFEST_REPO_NAME: kernel_manifest
+2026-12-06T17:09:42.8726293Z   MANIFEST_BRANCH: oneplus/sm8750
+2026-12-06T17:09:42.8726552Z   CPU: sm8750
+2026-12-06T17:09:42.8726780Z   ANDROID_VERSION: 16.0.0
+2026-12-06T17:09:42.8727022Z   ANDROID_SHORT_VERSION: 16
+2026-12-06T17:09:42.8727258Z   CPUD: sun
+2026-12-06T17:09:42.8727480Z   BUILD_METHOD: perf
+2026-12-06T17:09:42.8727742Z   CCACHE_DIR: /home/runner/.ccache_oneplus_ace_6
+2026-12-06T17:09:42.8728389Z   REJ_CHECKER: /home/runner/work/Action-Build/Action-Build/kernel_workspace/Action-Build/scripts/check_rejects.sh
+2026-12-06T17:09:42.8728908Z   KERNEL_REPOS: msm-kernel
+2026-12-06T17:09:42.8729157Z   KMI: android15-6.6
+2026-12-06T17:09:42.8729408Z   KANDROID_VERSION: android15
+2026-12-06T17:09:42.8729660Z   KERNEL_VERSION: 6.6
+2026-12-06T17:09:42.8729893Z   VERSIONLEVEL: 6
+2026-12-06T17:09:42.8730133Z   PATCHLEVEL: 6
+2026-12-06T17:09:42.8730357Z   SUBLEVEL: 118
+2026-12-06T17:09:42.8730685Z   CKERNEL_VERSION: 6.6.118
+2026-12-06T17:09:42.8730943Z   KERNEL_SHORT_PATCH_VERSION: 6_6
+2026-12-06T17:09:42.8731209Z   ENABLE_RUST: false
+2026-12-06T17:09:42.8731452Z   KSU_MANAGER_BRANCH: main
+2026-12-06T17:09:42.8731699Z   KSU_BUILTIN_BRANCH: builtin
+2026-12-06T17:09:42.8731979Z   KSU_VERSION_TAG: 3.1.7
+2026-12-06T17:09:42.8732223Z   KSUVER: 41327
+2026-12-06T17:09:42.8732648Z   BASH_ENV: /home/runner/work/Action-Build/Action-Build/kernel_workspace/Action-Build/scripts/check_rejects.sh
+2026-12-06T17:09:42.8733133Z   ZRAM_ALGO: lz4kd
+2026-12-06T17:09:42.8733355Z   ZRAM_ALGO_U: LZ4KD
+2026-12-06T17:09:42.8733581Z   ZRAM_SIZE: 8589934592
+2026-12-06T17:09:42.8733898Z   CONFIG_FAKE_DISABLE: CONFIG_TCP_CONG_ADVANCED CONFIG_IP6_NF_NAT
+2026-12-06T17:09:42.8734322Z   SPOOF_MODE: builtin
+2026-12-06T17:09:42.8734565Z   FAKE_TEXTS: 
+2026-12-06T17:09:42.8734775Z   KSU_ROOT: .
+2026-12-06T17:09:42.8734987Z ##[endgroup]
+2026-12-06T17:09:42.9070241Z [fake-proc] cmdline: 1387 bytes, 1 lines
+2026-12-06T17:09:42.9070845Z [fake-proc] bootconfig: 1951 bytes, 49 lines
+2026-12-06T17:09:42.9071297Z [fake-proc] fs/Makefile += susfs_builtin_fake.o
+2026-12-06T17:09:42.9071749Z [fake-proc] hooked fs/proc/cmdline.c (which=0)
+2026-12-06T17:09:42.9072199Z [fake-proc] hooked fs/proc/bootconfig.c (which=1)
+2026-12-06T17:09:42.9073306Z [fake-proc] done. cmdline head: log_buf_len=512K loglevel=6 cpufreq.default_governor=performance sysctl.kernel.sched_pelt_multiplier=4 no-steal-acc kpti=0 swiotlb=0 loop.max_part=7 irqaffinity
+2026-12-06T17:09:42.9075120Z [fake-proc] done. bootconfig head: androidboot.hardware = "qcom"\nandroidboot.memcg = "1"\nandroidboot.usbcontroller = "a600000.dwc3"\nandroidboot.load_modules_parallel = "true"\nandroidboot.hypervis

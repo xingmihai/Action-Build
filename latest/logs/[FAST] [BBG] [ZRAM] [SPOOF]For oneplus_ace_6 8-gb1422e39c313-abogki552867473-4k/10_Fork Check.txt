@@ -1,0 +1,26 @@
+﻿2026-12-06T16:48:20.0104170Z ##[group]Run repo="xingmihai/Action-Build"; json=$(curl -s "https://api.github.com/repos/$repo")
+2026-12-06T16:48:20.0104809Z [36;1mrepo="xingmihai/Action-Build"; json=$(curl -s "https://api.github.com/repos/$repo")[0m
+2026-12-06T16:48:20.0105425Z [36;1mparent=$(echo "$json" | grep -o '"full_name": *"[^"]*"' | head -n 2 | tail -n 1 | sed 's/.*"full_name": *"\([^"]*\)".*/\1/')[0m
+2026-12-06T16:48:20.0105967Z [36;1mif [ -n "$parent" ] && [ "$parent" != "Numbersf/Action-Build" ]; then[0m
+2026-12-06T16:48:20.0106422Z [36;1m  echo "::warning title=Source Warning::您使用的内核编译地址为非官方源，可能导致运行失败或内核异常。"[0m
+2026-12-06T16:48:20.0106785Z [36;1mfi[0m
+2026-12-06T16:48:20.0122819Z shell: /usr/bin/bash -e {0}
+2026-12-06T16:48:20.0123090Z env:
+2026-12-06T16:48:20.0123306Z   CCACHE_COMPILERCHECK: none
+2026-12-06T16:48:20.0123557Z   CCACHE_NOHASHDIR: true
+2026-12-06T16:48:20.0123792Z   CCACHE_NOHARDLINK: true
+2026-12-06T16:48:20.0124040Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T16:48:20.0124291Z   CCACHE_MAXSIZE: 5G
+2026-12-06T16:48:20.0124553Z   FILE_CONF: oneplus_ace_6
+2026-12-06T16:48:20.0124786Z   FILE_BASE: OnePlusAce6
+2026-12-06T16:48:20.0125018Z   MANIFEST_REPO: OnePlusOSS
+2026-12-06T16:48:20.0125259Z   MANIFEST_REPO_NAME: kernel_manifest
+2026-12-06T16:48:20.0125522Z   MANIFEST_BRANCH: oneplus/sm8750
+2026-12-06T16:48:20.0125749Z   CPU: sm8750
+2026-12-06T16:48:20.0125950Z   ANDROID_VERSION: 16.0.0
+2026-12-06T16:48:20.0126171Z   ANDROID_SHORT_VERSION: 16
+2026-12-06T16:48:20.0126402Z   CPUD: sun
+2026-12-06T16:48:20.0126597Z   BUILD_METHOD: perf
+2026-12-06T16:48:20.0126843Z   CCACHE_DIR: /home/runner/.ccache_oneplus_ace_6
+2026-12-06T16:48:20.0127121Z ##[endgroup]
+2026-12-06T16:48:20.3365997Z ##[warning]您使用的内核编译地址为非官方源，可能导致运行失败或内核异常。

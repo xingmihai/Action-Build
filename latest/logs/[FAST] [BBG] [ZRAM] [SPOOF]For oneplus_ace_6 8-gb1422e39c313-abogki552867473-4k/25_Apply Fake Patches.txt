@@ -1,0 +1,59 @@
+﻿2026-12-06T17:09:11.9916514Z ##[group]Run if [ ! -f "$GITHUB_WORKSPACE/kernel_workspace/Action-Build/scripts/PatchFakePatches.kts" ]; then
+2026-12-06T17:09:11.9917427Z [36;1mif [ ! -f "$GITHUB_WORKSPACE/kernel_workspace/Action-Build/scripts/PatchFakePatches.kts" ]; then[0m
+2026-12-06T17:09:11.9918045Z [36;1m  echo "⚠️ 缺少 PatchFakePatches.kts，跳过本步骤(android15-6.6 且 SUBLEVEL>92 时该脚本为 no-op)"[0m
+2026-12-06T17:09:11.9919039Z [36;1m  exit 0[0m
+2026-12-06T17:09:11.9919291Z [36;1mfi[0m
+2026-12-06T17:09:11.9919516Z [36;1mset +e[0m
+2026-12-06T17:09:11.9920185Z [36;1mkotlinc -script "$GITHUB_WORKSPACE/kernel_workspace/Action-Build/scripts/PatchFakePatches.kts" apply "$GITHUB_WORKSPACE/kernel_workspace/kernel_platform/common" 2>&1 | tee /tmp/fakepatch.log[0m
+2026-12-06T17:09:11.9920913Z [36;1mrc=${PIPESTATUS[0]}[0m
+2026-12-06T17:09:11.9921170Z [36;1mset -e[0m
+2026-12-06T17:09:11.9921409Z [36;1mif [ "$rc" -ne 0 ]; then[0m
+2026-12-06T17:09:11.9921716Z [36;1m  echo "::error::FakePatches 退出码 $rc，非警告输出如下"[0m
+2026-12-06T17:09:11.9922469Z [36;1m  grep -vE "WARNING|warning|deprecated|restricted" /tmp/fakepatch.log | grep -vE '^\s*$' | head -30 | cut -c1-300 | while IFS= read -r l; do echo "::error::FP: $l"; done[0m
+2026-12-06T17:09:11.9923298Z [36;1m  echo "::error::FP-TAIL: $(grep -vE "WARNING|warning" /tmp/fakepatch.log | tail -3 | tr '\n' ' ' | cut -c1-300)"[0m
+2026-12-06T17:09:11.9923752Z [36;1m  exit "$rc"[0m
+2026-12-06T17:09:11.9923973Z [36;1mfi[0m
+2026-12-06T17:09:11.9947986Z shell: /usr/bin/bash -e {0}
+2026-12-06T17:09:11.9948411Z env:
+2026-12-06T17:09:11.9948726Z   CCACHE_COMPILERCHECK: none
+2026-12-06T17:09:11.9948991Z   CCACHE_NOHASHDIR: true
+2026-12-06T17:09:11.9949238Z   CCACHE_NOHARDLINK: true
+2026-12-06T17:09:11.9949507Z   CCACHE_IS_KERNEL_COMPILING: true
+2026-12-06T17:09:11.9949776Z   CCACHE_MAXSIZE: 5G
+2026-12-06T17:09:11.9950141Z   FILE_CONF: oneplus_ace_6
+2026-12-06T17:09:11.9950406Z   FILE_BASE: OnePlusAce6
+2026-12-06T17:09:11.9950648Z   MANIFEST_REPO: OnePlusOSS
+2026-12-06T17:09:11.9950919Z   MANIFEST_REPO_NAME: kernel_manifest
+2026-12-06T17:09:11.9951231Z   MANIFEST_BRANCH: oneplus/sm8750
+2026-12-06T17:09:11.9951508Z   CPU: sm8750
+2026-12-06T17:09:11.9951738Z   ANDROID_VERSION: 16.0.0
+2026-12-06T17:09:11.9951978Z   ANDROID_SHORT_VERSION: 16
+2026-12-06T17:09:11.9952210Z   CPUD: sun
+2026-12-06T17:09:11.9952423Z   BUILD_METHOD: perf
+2026-12-06T17:09:11.9952732Z   CCACHE_DIR: /home/runner/.ccache_oneplus_ace_6
+2026-12-06T17:09:11.9953244Z   REJ_CHECKER: /home/runner/work/Action-Build/Action-Build/kernel_workspace/Action-Build/scripts/check_rejects.sh
+2026-12-06T17:09:11.9953733Z   KERNEL_REPOS: msm-kernel
+2026-12-06T17:09:11.9953978Z   KMI: android15-6.6
+2026-12-06T17:09:11.9954211Z   KANDROID_VERSION: android15
+2026-12-06T17:09:11.9954466Z   KERNEL_VERSION: 6.6
+2026-12-06T17:09:11.9954689Z   VERSIONLEVEL: 6
+2026-12-06T17:09:11.9954905Z   PATCHLEVEL: 6
+2026-12-06T17:09:11.9955122Z   SUBLEVEL: 118
+2026-12-06T17:09:11.9955328Z   CKERNEL_VERSION: 6.6.118
+2026-12-06T17:09:11.9955570Z   KERNEL_SHORT_PATCH_VERSION: 6_6
+2026-12-06T17:09:11.9955823Z   ENABLE_RUST: false
+2026-12-06T17:09:11.9956036Z   KSU_MANAGER_BRANCH: main
+2026-12-06T17:09:11.9956281Z   KSU_BUILTIN_BRANCH: builtin
+2026-12-06T17:09:11.9956524Z   KSU_VERSION_TAG: 3.1.7
+2026-12-06T17:09:11.9956748Z   KSUVER: 41327
+2026-12-06T17:09:11.9956955Z ##[endgroup]
+2026-12-06T17:09:12.0501059Z OpenJDK 64-Bit Server VM warning: Options -Xverify:none and -noverify were deprecated in JDK 13 and will likely be removed in a future release.
+2026-12-06T17:09:13.1015682Z WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+2026-12-06T17:09:13.1023984Z WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.intellij.util.containers.ConcurrentIntObjectHashMap
+2026-12-06T17:09:13.1025092Z WARNING: Please consider reporting this to the maintainers of class com.intellij.util.containers.ConcurrentIntObjectHashMap
+2026-12-06T17:09:13.1025962Z WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+2026-12-06T17:09:13.8181147Z WARNING: A restricted method in java.lang.System has been called
+2026-12-06T17:09:13.8182295Z WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module
+2026-12-06T17:09:13.8183082Z WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+2026-12-06T17:09:13.8183692Z WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+2026-12-06T17:09:13.8184034Z 
