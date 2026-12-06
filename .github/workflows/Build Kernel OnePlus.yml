@@ -810,6 +810,12 @@ jobs:
             echo "正在打susfs补丁"
             patch -p1 < 50_add_susfs_in_gki-${{ env.KANDROID_VERSION }}-${{ env.KERNEL_VERSION }}.patch || true
             echo "susfs_patch完成"
+
+            # 上游 SUSFS hide-kallsyms 补丁漏了循环变量 p 的声明，HOSTCC 会报 undeclared identifier
+            if [ -f scripts/kallsyms.c ] && grep -qF 'for (p = ksu_susfs_prefixes; *p; p++)' scripts/kallsyms.c; then
+              sed -i 's/for (p = ksu_susfs_prefixes; \*p; p++)/for (const char **p = (const char **)ksu_susfs_prefixes; *p; p++)/' scripts/kallsyms.c
+              echo "✅ 已修补 kallsyms.c 隐藏符号循环的 p 声明"
+            fi
           fi
 
           # ---- SukiSU-Ultra / SUSFS priority uid filter 接口兼容（修正版）----
