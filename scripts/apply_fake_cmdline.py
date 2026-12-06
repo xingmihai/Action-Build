@@ -150,12 +150,15 @@ def main():
     root = os.environ.get("KSU_ROOT") or "."
     builtin_dir = os.environ.get("BUILTIN_DIR") or "."
 
+    SEP = "-----BOOTCONFIG-----"
+    custom_raw = os.environ.get("FAKE_TEXTS") or ""
+
     def load(kind):
         if mode == "custom":
-            raw = os.environ.get("FAKE_" + kind.upper()) or ""
-            if not raw.strip():
-                die("SPOOF_MODE=custom 但 FAKE_%s 为空" % kind.upper())
-            return raw
+            if SEP not in custom_raw:
+                die("SPOOF_MODE=custom 但 FAKE_TEXTS 缺少分隔行 %s" % SEP)
+            a, b = custom_raw.split(SEP, 1)
+            return (a if kind == "cmdline" else b).strip("\n") + "\n"
         p = os.path.join(builtin_dir, "config", "fake_%s.txt" % kind)
         if not os.path.isfile(p):
             die("builtin template missing: %s" % p)
@@ -167,12 +170,12 @@ def main():
 
     for name, text in (("cmdline", cmdline), ("bootconfig", bootconfig)):
         if "\x00" in text:
-            die("FAKE_%s contains NUL" % name.upper())
+            die("FAKE_TEXTS 中 %s 段含 NUL" % name.upper())
         b = len(text.encode("utf-8"))
         if b == 0:
-            die("FAKE_%s is empty" % name.upper())
+            die("FAKE_TEXTS 中 %s 段为空" % name.upper())
         if b >= MAX:
-            die("FAKE_%s too large (%d bytes, max %d)" % (name.upper(), b, MAX - 1))
+            die("FAKE_TEXTS 中 %s 段太大 (%d bytes, max %d)" % (name.upper(), b, MAX - 1))
         if not text.endswith("\n"):
             text += "\n"
         if name == "cmdline":
