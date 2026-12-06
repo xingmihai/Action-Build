@@ -717,7 +717,17 @@ jobs:
               { print }
             ' kernel/Makefile > kernel/Makefile.tmp && mv kernel/Makefile.tmp kernel/Makefile
           else
-            echo "::warning::kernel/Makefile 布局已变，跳过版本字符串覆写，沿用上游自带定义"
+            # 上游把版本串定义挪到了其它 Makefile/*.mk：全树定位赋值行并覆写，
+            # 保证 KSU_META 第三段（自定义版本标识）真正写进内核。
+            VFILES=$(grep -rlE '^[[:space:]]*(export[[:space:]]+)?KSU_VERSION_FULL[[:space:]]*[:?]?=' . --include='Makefile' --include='*.mk' 2>/dev/null || true)
+            if [ -n "$VFILES" ]; then
+              while IFS= read -r vf; do
+                sed -i -E "s|^[[:space:]]*(export[[:space:]]+)?KSU_VERSION_FULL[[:space:]]*[:?]?=.*|KSU_VERSION_FULL := $ESC_VERSION_FULL|" "$vf"
+                echo "已覆写 $vf 中的 KSU_VERSION_FULL -> $VERSION_FULL"
+              done <<< "$VFILES"
+            else
+              echo "::warning::未找到 KSU_VERSION_FULL 赋值行，沿用上游自带版本串"
+            fi
           fi
 
           if grep -q '^KSU_VERSION_API := ' kernel/Makefile; then
