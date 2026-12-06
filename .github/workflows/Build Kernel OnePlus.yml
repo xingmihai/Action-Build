@@ -782,6 +782,26 @@ jobs:
             echo "KPM_VER=NEW (默认): 使用 SukiSU_patch 最新 (需配合新版 kpimg)"
           fi
           cd kernel_platform
+
+          # ---- 对齐 6.6 GKI 的 avc_has_perm 签名 ----
+          # 镜像仓 builtin 某些提交把 ksu_avc_has_perm_compat 写成
+          # avc_has_perm(&selinux_state, ...)（5.10 老内核 6 参数形态），
+          # 而 6.6 GKI 的 avc_has_perm 是 5 参数、不带 selinux_state；
+          # 不去掉会在 supercall/perm.c:50 报 too many arguments。
+          KSU_UTIL="./KernelSU/kernel/include/util.h"
+          AVC_H=""
+          for f in ./common/security/selinux/include/avc.h ./msm-kernel/security/selinux/include/avc.h; do
+            [ -f "$f" ] && AVC_H="$f" && break
+          done
+          if [ -f "$KSU_UTIL" ] && grep -qF 'avc_has_perm(&selinux_state, __VA_ARGS__)' "$KSU_UTIL"; then
+            if [ -n "$AVC_H" ] && grep -A4 'int avc_has_perm' "$AVC_H" | grep -q 'selinux_state'; then
+              echo "内核 avc_has_perm 带 selinux_state，保留 compat 宏"
+            else
+              sed -i 's/avc_has_perm(&selinux_state, __VA_ARGS__)/avc_has_perm(__VA_ARGS__)/' "$KSU_UTIL"
+              echo "已对齐 6.6 GKI：去掉 ksu_avc_has_perm_compat 的 &selinux_state"
+            fi
+          fi
+
           if [ "${{ github.event.inputs.SUSFS_META }}" != "-1" ]; then
             echo "正在拉取susfs补丁"
             cp ../susfs4ksu/kernel_patches/50_add_susfs_in_gki-${{ env.KANDROID_VERSION }}-${{ env.KERNEL_VERSION }}.patch ./common/
