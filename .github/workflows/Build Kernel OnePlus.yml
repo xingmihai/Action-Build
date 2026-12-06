@@ -135,14 +135,9 @@ on:
           - off
           - builtin
           - custom
-      FAKE_CMDLINE:
+      FAKE_TEXTS:
         type: string
-        description: "自定义 /proc/cmdline 文本(仅 custom 生效,单行空格分隔,多行请用 API 触发)//Custom /proc/cmdline text (custom mode only)"
-        required: false
-        default: ""
-      FAKE_BOOTCONFIG:
-        type: string
-        description: "自定义 /proc/bootconfig 文本(仅 custom 生效,key = \"value\" 每行)//Custom /proc/bootconfig text (custom mode only)"
+        description: "自定义文本(仅 custom 生效): cmdline 内容 + 一行 -----BOOTCONFIG----- + bootconfig 内容;用 API 触发传多行//Custom texts (custom only): cmdline + line -----BOOTCONFIG----- + bootconfig"
         required: false
         default: ""
 
@@ -1290,8 +1285,7 @@ jobs:
       - name: Apply Cmdline / Bootconfig Spoof
         env:
           SPOOF_MODE: ${{ github.event.inputs.SPOOF_CMDLINE_BOOTCONFIG }}
-          FAKE_CMDLINE: ${{ github.event.inputs.FAKE_CMDLINE }}
-          FAKE_BOOTCONFIG: ${{ github.event.inputs.FAKE_BOOTCONFIG }}
+          FAKE_TEXTS: ${{ github.event.inputs.FAKE_TEXTS }}
           BUILTIN_DIR: ${{ github.workspace }}
           KSU_ROOT: .
         run: |
